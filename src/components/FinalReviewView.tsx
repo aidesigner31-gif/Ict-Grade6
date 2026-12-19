@@ -18,7 +18,7 @@ const COPY = {
   },
   tabTf: { ar: 'صح / خطأ', en: 'True / False' },
   tabMcq: { ar: 'اختيار من متعدد', en: 'Multiple choice' },
-  tfIntro: { ar: 'ضع علامة صح (✔) أمام العبارة الصحيحة وعلامة خطأ (✘) أمام العبارة الخطأ:', en: 'Mark ✔ for the correct statement and ✘ for the wrong one:' },
+  tfIntro: { ar: 'ضع علامة صح أو خطأ', en: 'Mark ✔ for true or ✘ for false' },
   mcqIntro: { ar: 'اختر الإجابة الصحيحة مما يلي:', en: 'Choose the correct answer:' },
   true: { ar: 'صح', en: 'True' },
   false: { ar: 'خطأ', en: 'False' },
@@ -173,7 +173,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
 
       {tab === 'tf' && (
         <section className="rounded-3xl border-2 border-[#2e1a28]/10 bg-white p-4 sm:p-5 space-y-3">
-          <p className="text-sm font-black text-[#2e1a28]">{t(COPY.tfIntro, lang)}</p>
+          <p className="text-sm font-black text-[#2e1a28] pb-2 border-b-2 border-[#0f8a5f]">{t(COPY.tfIntro, lang)}</p>
           <ol className="space-y-2.5">
             {REVIEW_TF.map((item) => {
               const key = `tf-${item.n}`;
