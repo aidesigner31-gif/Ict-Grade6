@@ -10,6 +10,23 @@ export const UI_COPY = {
     ar: 'الصف السادس الابتدائي · الفصل الدراسي الأول · منهج تكنولوجيا المعلومات والاتصالات',
     en: 'Grade 6 · First Term · Information & Communication Technology',
   },
+  welcome: {
+    platformLine: { ar: 'منصة تكنولوجيا المعلومات والاتصالات', en: 'ICT Learning Platform' },
+    kicker: { ar: 'منهج الصف السادس الابتدائي', en: 'Grade 6 curriculum' },
+    title: { ar: 'أهلاً بكم طلاب الصف السادس', en: 'Welcome, Grade 6 students' },
+    subject: { ar: 'تكنولوجيا المعلومات والاتصالات', en: 'Information & Communication Technology' },
+    termLine: { ar: 'الصف السادس الابتدائي · الفصل الدراسي الأول', en: 'Grade 6 · First Term' },
+    cta: { ar: 'الدخول إلى المنهج', en: 'Enter the curriculum' },
+    hint: {
+      ar: 'المنهج كاملًا: الدروس والخرائط الذهنية والأنشطة والألعاب والاختبارات',
+      en: 'The whole curriculum: lessons, mind maps, activities, games and exams',
+    },
+    heroTitle: { ar: 'مغامرة تعلم ثلاثية الأبعاد', en: 'A 3D learning adventure' },
+    heroSub: { ar: 'دروس تفاعلية وألعاب واختبارات', en: 'Interactive lessons, games and exams' },
+    statLessons: { ar: 'درسًا', en: 'lessons' },
+    statGames: { ar: 'لعبة', en: 'games' },
+    statExams: { ar: 'اختبارًا', en: 'exams' },
+  },
   navWorld: { ar: 'العالم 3D', en: '3D World' },
   navLessons: { ar: 'الدروس (12)', en: 'Lessons (12)' },
   navGames: { ar: 'الألعاب (30)', en: 'Games (30)' },
@@ -214,6 +231,7 @@ export const UI_COPY = {
     },
   },
   footer: {
+    copyright: { ar: '© Hala Radwan. All rights reserved.', en: '© Hala Radwan. All rights reserved.' },
     note: {
       ar: 'المحتوى العلمي والاختبارات والأسئلة المتكررة مستندة إلى كتاب سلاح التلميذ – تكنولوجيا المعلومات والاتصالات – الصف السادس الابتدائي (الفصل الدراسي الأول).',
       en: 'Curriculum content, exams, and repeated questions are based on the Grade 6 First Term ICT textbook reference (Selah El Telmeez).',
