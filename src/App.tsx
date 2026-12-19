@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
+  ClipboardList,
   Gamepad2,
   Globe2,
   GraduationCap,
   Languages,
   RotateCcw,
   Star,
-  Trophy,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -28,6 +28,7 @@ import { World3DView } from './components/World3DView';
 import { LessonView } from './components/LessonView';
 import { GamesCenterView } from './components/GamesCenterView';
 import { FinalExamsView } from './components/FinalExamsView';
+import { FinalReviewView } from './components/FinalReviewView';
 import { SmartTutorWidget } from './components/SmartTutorWidget';
 import { WelcomeView } from './components/WelcomeView';
 
@@ -187,9 +188,13 @@ export default function App() {
               onClick={() => setView('world')}
               className="flex items-center gap-3 text-start cursor-pointer group"
             >
-              <div className="w-11 h-11 rounded-2xl bg-[#c2207f] text-white flex items-center justify-center shrink-0 shadow-[0_4px_0_rgba(46,26,40,0.18)] group-hover:-translate-y-0.5 transition-transform">
-                <Trophy className="w-6 h-6" />
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}hr-logo.png`}
+                alt="HR"
+                width={44}
+                height={44}
+                className="w-11 h-11 shrink-0 object-contain group-hover:-translate-y-0.5 transition-transform"
+              />
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-xl font-black text-[#2e1a28] leading-tight truncate">
                   {t(UI_COPY.brandTitle, lang)}
@@ -261,6 +266,7 @@ export default function App() {
               { id: 'lessons' as ViewMode, label: UI_COPY.navLessons, icon: BookOpen, accent: 'bg-[#7c52aa]' },
               { id: 'games' as ViewMode, label: UI_COPY.navGames, icon: Gamepad2, accent: 'bg-[#c2207f]' },
               { id: 'exams' as ViewMode, label: UI_COPY.navExams, icon: GraduationCap, accent: 'bg-[#e3a018]' },
+              { id: 'review' as ViewMode, label: UI_COPY.navReview, icon: ClipboardList, accent: 'bg-[#0f8a5f]' },
             ]).map((item) => {
               const Icon = item.icon;
               const active = state.currentView === item.id;
@@ -331,6 +337,10 @@ export default function App() {
             onReward={handleReward}
             onSfx={handleSfx}
           />
+        )}
+
+        {state.currentView === 'review' && (
+          <FinalReviewView lang={lang} onSfx={handleSfx} />
         )}
 
         {state.currentView === 'exams' && (
