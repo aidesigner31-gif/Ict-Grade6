@@ -44,7 +44,7 @@ function buildPrintable(withAnswers: boolean, lang: Language = 'ar') {
   const rows: string[] = [];
   rows.push(`<h1>${ar ? 'المراجعة النهائية' : 'Final Review'}</h1>`);
   rows.push(`<p class="sub">${ar ? 'مراجعة الترم الأول — الصف السادس — تكنولوجيا المعلومات والاتصالات' : 'First-term review — Grade 6 — Information & Communication Technology'}</p>`);
-  rows.push(`<h2 class="tfhead">${ar ? 'ضع علامة صح أو علامة خطأ' : 'Mark ✔ for true or ✘ for false'}</h2>`);
+  rows.push(`<h2 class="tfhead">${ar ? 'ضع علامة صح أو خطأ' : 'Mark ✔ for true or ✘ for false'}</h2>`);
   rows.push('<ul class="tf">');
   for (const item of REVIEW_TF) {
     const mark = withAnswers ? `<span class="ans">${item.answer ? '✔' : '✘'}</span>` : '<span class="ans blank">(&nbsp;&nbsp;&nbsp;)</span>';
@@ -63,7 +63,7 @@ function buildPrintable(withAnswers: boolean, lang: Language = 'ar') {
   rows.push('</ul>');
   return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${ar ? 'المراجعة النهائية' : 'Final Review'}</title>
 <style>
-  @page { size: A4; margin: 16mm 14mm; }
+  @page { size: A4; margin: 16mm 14mm 20mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body { font-family: ${ar ? '"Cairo", "Segoe UI", Tahoma, sans-serif' : '"Segoe UI", Arial, Helvetica, sans-serif'}; color: #111; background: #fff; margin: 0; font-size: 12pt; line-height: 1.7; }
