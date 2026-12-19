@@ -1,0 +1,6 @@
+{
+  "name": "ICT 3D Adventure Academy",
+  "description": "Bilingual Arabic & English 3D educational academy for Grade 6 ICT (Term 1) with detailed lessons, interactive mind maps, frequent exam questions, 30 educational games, and full final exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

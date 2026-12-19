@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-academy-bg: #fef7ff;
+  --color-academy-surface: #ffffff;
+  --color-academy-soft: #f8eef8;
+  --color-academy-high: #f2e8f2;
+  --color-academy-ink: #2e1a28;
+  --color-academy-muted: #604868;
+  --color-academy-outline: #907898;
+  --color-academy-border: #e5d5e9;
+  --color-academy-pink: #c2207f;
+  --color-academy-pink-soft: #f7c7e2;
+  --color-academy-grape: #7c52aa;
+  --color-academy-sky: #0096cc;
+  --color-academy-ok: #15803d;
+  --color-academy-ok-bg: #dcfce7;
+  --color-academy-warn: #d96a00;
+  --color-academy-warn-bg: #ffedd5;
+  --color-academy-bad: #c53030;
+  --color-academy-bad-bg: #fee2e2;
+
+  --font-arabic: "Cairo", "DM Sans", sans-serif;
+  --font-english: "DM Sans", "Cairo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --shadow-pink: 0 4px 18px rgb(194 32 127 / 0.14);
+  --shadow-pink-deep: 0 10px 28px rgb(194 32 127 / 0.22);
+  --shadow-grape: 0 4px 18px rgb(124 82 170 / 0.14);
+  --shadow-sky: 0 4px 18px rgb(0 150 204 / 0.14);
+}
+
+@layer base {
+  html {
+    background-color: #fef7ff;
+    color: #2e1a28;
+    font-family: "Cairo", "DM Sans", sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html[lang="en"] {
+    font-family: "DM Sans", "Cairo", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background-color: #fef7ff;
+    color: #2e1a28;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid #c2207f;
+    outline-offset: 2px;
+  }
+}
+
+.sticker-card {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 18px rgb(194 32 127 / 0.12);
+}
+
+.sticker-card-sky {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 18px rgb(0 150 204 / 0.13);
+}
+
+.sticker-card-grape {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 18px rgb(124 82 170 / 0.13);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes floatBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-bob {
+  animation: floatBob 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

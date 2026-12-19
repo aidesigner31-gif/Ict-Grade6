@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="sticker">
+  <title>ICT 3D Adventure Academy – أكاديمية أبطال التكنولوجيا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Sticker Style Tokens */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --on-tertiary: #ffffff;
+      --error: #c53030;
+      --on-error: #ffffff;
+      --positive: #15803d;
+      --positive-bg: #dcfce7;
+      --warning: #d96a00;
+      --warning-bg: #ffedd5;
+      --error-bg: #fee2e2;
+      --focus: #c2207f;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts (Arabic-first with DM Sans) */
+      --font-headline: 'Cairo', 'DM Sans', sans-serif;
+      --font-body: 'Cairo', 'DM Sans', sans-serif;
+      --font-label: 'Cairo', 'DM Sans', sans-serif;
+
+      /* Type Scale */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+      --label-size: 0.78rem;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Effects & Motion */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header & HUD */
+    .academy-header {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .brand-block h1 em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .brand-sub {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .stat-pill {
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .stat-pill.highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Navigation Tabs */
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-grape);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      border: 0;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-sky {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      box-shadow: var(--shadow-sky);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-ghost.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.85rem;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+    .card.sky-shadow { box-shadow: var(--shadow-sky); }
+    .card.grape-shadow { box-shadow: var(--shadow-grape); }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      padding: 0.2rem 0.75rem;
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge.grape {
+      background: var(--surface-container);
+      color: var(--secondary);
+      border: 2px solid var(--secondary);
+    }
+    .badge.enrichment {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .badge.success {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* View Containers */
+    .view-section { display: none; }
+    .view-section.active { display: grid; gap: var(--space-lg); }
+
+    /* 3D World View */
+    .world-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .canvas-stage {
+      position: relative;
+      background: var(--on-surface);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      overflow: hidden;
+      min-height: 460px;
+      height: 520px;
+    }
+    #world-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #world-canvas:active { cursor: grabbing; }
+    .world-overlay-top {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      left: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .world-overlay-top > * { pointer-events: auto; }
+    .robot-speech {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-sky);
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .world-controls {
+      position: absolute;
+      bottom: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .world-sidebar {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .portal-list {
+      display: grid;
+      gap: var(--space-xs);
+      max-height: 340px;
+      overflow-y: auto;
+      padding-left: var(--space-xs);
+    }
+    .portal-btn {
+      width: 100%;
+      text-align: right;
+      justify-content: space-between;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.88rem;
+      min-height: 44px;
+    }
+    .portal-btn:hover { background: var(--surface-container-high); }
+
+    /* Progress Bar */
+    .progress-track {
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      height: 14px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .progress-fill {
+      background: var(--tertiary);
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Lesson Workspace */
+    .lesson-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .pill-select, .pill-input {
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-full);
+      padding: 0.55rem 1.25rem;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-height: 44px;
+    }
+    .pill-select { padding-left: 2.2rem; }
+    .pill-select:focus, .pill-input:focus { border-color: var(--primary); }
+
+    .lesson-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .lesson-3d-box {
+      background: var(--on-surface);
+      border-radius: var(--rounded-lg);
+      min-height: 240px;
+      height: 260px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sky);
+    }
+    #lesson-canvas { width: 100%; height: 100%; display: block; }
+
+    .character-intro {
+      display: flex;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .avatar-bob {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      animation: floatBob 2.4s var(--ease-in-out) infinite;
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Mind Map */
+    .mindmap-wrap {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .mindmap-stage {
+      width: 100%;
+      min-height: 360px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      overflow: auto;
+      box-shadow: var(--shadow-grape);
+    }
+    .mindmap-stage.fullscreen-mode {
+      min-height: 540px;
+    }
+    .mindmap-info-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sky);
+    }
+
+    /* Interactive Activity & Quiz */
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      justify-content: flex-start;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-weight: 700;
+    }
+    .option-btn.correct { background: var(--positive-bg); color: var(--positive); }
+    .option-btn.wrong { background: var(--error-bg); color: var(--error); }
+
+    /* Game Center */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .game-tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-pink);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: space-between;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce);
+      text-align: right;
+      border: 0;
+      color: var(--on-surface);
+    }
+    .game-tile:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .game-tile:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+    .game-tile:hover { transform: var(--lift); }
+
+    .game-stage-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .game-board-grid {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tile-cell {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      text-align: center;
+      font-weight: 700;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 0;
+      color: var(--on-surface);
+      transition: transform var(--dur-micro) var(--ease-bounce);
+    }
+    .tile-cell:hover { transform: scale(1.04); }
+    .tile-cell.revealed { background: var(--primary-container); color: var(--on-primary-container); }
+    .tile-cell.matched { background: var(--positive-bg); color: var(--positive); }
+
+    .feedback-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-weight: 700;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .feedback-banner.ok { background: var(--positive-bg); color: var(--positive); }
+    .feedback-banner.bad { background: var(--error-bg); color: var(--error); }
+    .feedback-banner.info { background: var(--surface-container); color: var(--on-surface); }
+
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .wheel-svg {
+      transition: transform 2.2s var(--ease-out);
+      max-width: 240px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      padding: var(--space-md);
+    }
+
+    @media (max-width: 900px) {
+      .world-layout, .lesson-hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); }
+      .academy-header { padding: var(--space-md); }
+      .canvas-stage { height: 360px; min-height: 360px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="academy-header">
+    <div class="brand-block">
+      <h1>أكاديمية <em>أبطال التكنولوجيا</em> — ICT 3D</h1>
+      <p class="brand-sub">عالم تعليمي ثلاثي الأبعاد للصف السادس الابتدائي — الفصل الدراسي الأول</p>
+    </div>
+    <div class="hud-stats" aria-label="إحصائيات الطالب">
+      <span class="stat-pill highlight" id="hud-stars">★ 0 نجمة</span>
+      <span class="stat-pill" id="hud-xp">0 XP</span>
+      <span class="stat-pill" id="hud-progress">0 / 12 درس</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-sound" onclick="toggleSound()">
+        <i data-lucide="volume-2"></i>
+        <span id="sound-label">الصوت: مفعل</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-reset" onclick="handleResetProgress(this)">إعادة التعيين</button>
+    </div>
+  </header>
+
+  <!-- Main Navigation -->
+  <nav class="main-nav" aria-label="التنقل الرئيسي">
+    <div class="nav-pills">
+      <button type="button" class="btn btn-ghost active" id="nav-world" onclick="switchView('world')">
+        <i data-lucide="globe"></i> العالم ثلاثي الأبعاد
+      </button>
+      <button type="button" class="btn btn-ghost" id="nav-lessons" onclick="switchView('lessons')">
+        <i data-lucide="book-open"></i> الدروس (12)
+      </button>
+      <button type="button" class="btn btn-ghost" id="nav-games" onclick="switchView('games')">
+        <i data-lucide="gamepad-2"></i> مركز الألعاب (30)
+      </button>
+    </div>
+    <div class="badge grape" id="rank-badge">المستوى: مستكشف رقمي</div>
+  </nav>
+
+  <!-- VIEW 1: 3D WORLD -->
+  <section id="view-world" class="view-section active" aria-label="العالم الافتراضي ثلاثي الأبعاد">
+    <div class="world-layout">
+      <div class="canvas-stage">
+        <canvas id="world-canvas" aria-label="مدينة التكنولوجيا ثلاثية الأبعاد"></canvas>
+        <div class="world-overlay-top">
+          <div class="robot-speech" id="robot-speech">
+            <span class="badge">الروبوت بيتو</span>
+            <span id="robot-msg">مرحباً يا بطل! اسحب لتدوير المدينة، واضغط على أي بوابة درس أو صندوق كنز!</span>
+          </div>
+          <span class="badge success" id="world-zone-badge">المنطقة: الساحة المركزية</span>
+        </div>
+        <div class="world-controls">
+          <button type="button" class="btn btn-primary btn-sm" onclick="focusCameraZone('unit1')">برج الوحدة 1</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="focusCameraZone('unit2')">قلعة الوحدة 2</button>
+          <button type="button" class="btn btn-sky btn-sm" onclick="focusCameraZone('games')">جزيرة الألعاب</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="focusCameraZone('overview')">نظرة عامة</button>
+        </div>
+      </div>
+
+      <aside class="world-sidebar">
+        <div class="card sky-shadow">
+          <h2 style="margin-top:0; font-size: var(--headline-size);">بوابات الدروس الاثني عشر</h2>
+          <p style="margin:0 0 var(--space-sm); color: var(--on-surface-variant); font-size: 0.9rem;">اضغط على أي بوابة في القائمة أو داخل المجسم للانتقال مباشرة:</p>
+          <div class="portal-list" id="world-portal-list"></div>
+        </div>
+        <div class="card grape-shadow">
+          <h3 style="margin-top:0;">مهمة الكنز اليومية</h3>
+          <p id="treasure-status" style="margin:0 0 var(--space-sm); font-size: 0.9rem; color: var(--on-surface-variant);">
+            اضغط على الصناديق الذهبية في المدينة لجمع نجوم المكافآت!
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openRandomTreasure()">فتح صندوق كنز الآن</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="card" id="treasure-modal-inline" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+        <h3 style="margin:0;" id="treasure-title">صندوق الكنز الذهبي</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeTreasureInline()">إغلاق</button>
+      </div>
+      <p id="treasure-question" style="font-weight:700;"></p>
+      <div id="treasure-options" class="quiz-options"></div>
+      <div id="treasure-feedback" style="margin-top:var(--space-sm);"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LESSONS -->
+  <section id="view-lessons" class="view-section" aria-label="الدروس التعليمية">
+    <div class="card">
+      <div class="lesson-selector-bar">
+        <div class="field-group" style="flex:1; min-width:240px;">
+          <label for="lesson-select" class="field-label">اختر الدرس (الوحدة الأولى والثانية)</label>
+          <select id="lesson-select" class="pill-select" onchange="selectLesson(Number(this.value))"></select>
+        </div>
+        <div style="min-width:220px; flex:1;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:700; margin-bottom:4px;">
+            <span>نسبة إتمام الدرس الحالي</span>
+            <span id="lesson-pct-text">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="lesson-pct-bar" style="width:0%"></div></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-next-lesson" onclick="goToNextLesson()">الدرس التالي</button>
+      </div>
+    </div>
+
+    <div id="lesson-content-host" class="view-section active" style="display:grid; gap:var(--space-lg);"></div>
+  </section>
+
+  <!-- VIEW 3: GAME CENTER -->
+  <section id="view-games" class="view-section" aria-label="مركز الألعاب التعليمية">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:var(--space-md);">
+        <div>
+          <h2 style="margin:0; font-size:var(--headline-size);">مركز الألعاب التعليمية — 30 لعبة تفاعلية</h2>
+          <p style="margin:4px 0 0; color:var(--on-surface-variant);">اختر مستوى الصعوبة والفئة، واستمتع بألعاب مسابقات وذاكرة وتوصيل ومواقف!</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:flex-end;">
+          <div class="field-group">
+            <label for="game-cat-filter" class="field-label">تصنيف اللعبة</label>
+            <select id="game-cat-filter" class="pill-select" onchange="renderGamesCatalog()">
+              <option value="all">جميع الألعاب (30)</option>
+              <option value="contest">المسابقات والتحديات (1–7)</option>
+              <option value="memory">التفكير والذاكرة (8–16)</option>
+              <option value="match">التوصيل والترتيب (17–22)</option>
+              <option value="scenario">التحديات والمواقف (23–30)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="game-difficulty" class="field-label">مستوى الصعوبة</label>
+            <select id="game-difficulty" class="pill-select">
+              <option value="easy">سهل</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="hard">متقدم</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="active-game-stage" class="game-stage-panel" style="display:none;"></div>
+    <div id="games-catalog" class="games-grid"></div>
+  </section>
+
+  <footer class="footer-note">
+    المحتوى العلمي مستند إلى منهج تكنولوجيا المعلومات والاتصالات – الصف السادس الابتدائي (الفصل الدراسي الأول)، مع تمييز الأمثلة الإثرائية التطبيقية بوضوح.
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+// ==================== 1. CURRICULUM DATA (12 LESSONS) ====================
+const LESSONS = [
+  {
+    id: 0, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 1, title: `شبكات الكمبيوتر`,
+    heroHost: `الروبوت بيتو`,
+    intro: `أهلاً بك في الدرس الأول! هل تساءلت يوماً كيف تنتقل رسالتك أو صورتك عبر العالم في ثوانٍ؟ سرّ ذلك هو شبكات الكمبيوتر!`,
+    objectives: [
+      `توضيح مفهوم شبكات الكمبيوتر والفرق بين الشبكات السلكية واللاسلكية.`,
+      `التعرف على دور المودم والمحولات (Switches) والذكاء الاصطناعي في الشبكات.`,
+      `التمييز بين الشبكة المحلية (LAN) والإنترنت والشبكة العنكبوتية (WWW) والإنترانت.`
+    ],
+    summary: `شبكات الكمبيوتر هي مجموعات من الأجهزة أو الأشياء المرتبطة معاً لأهداف مشتركة مثل تبادل المعلومات والموارد. تنقسم إلى شبكات سلكية تستخدم الأسلاك والكابلات (منافذ Ports)، وشبكات لاسلكية (Wi-Fi) تربط الأجهزة دون أسلاك. يحتاج الاتصال بالإنترنت إلى المودم (Modem) الذي يحول الإشارة القادمة من مزود خدمة الإنترنت (ISP) إلى إشارة رقمية، كما تعمل المحولات (Switches) بذكاء لإرسال البيانات إلى جهاز معين داخل الشبكة مما يسهل التواصل. ومن المفاهيم الأساسية: الإنترنت (شبكة عالمية)، والشبكة العنكبوتية العالمية (WWW) وهي جزء من الإنترنت يتكون من صفحات الويب المترابطة، والإنترانت وهي شبكة مغلقة تقتصر على مؤسسة أو مدرسة. كما يساعد الذكاء الاصطناعي (AI) اليوم في تحسين أداء الشبكات واكتشاف الأعطال.`,
+    terms: [
+      { term: `المودم (Modem)`, def: `جهاز يربط الشبكة المحلية بالإنترنت ويحول الإشارة من مزود الخدمة إلى إشارة رقمية تفهمها الأجهزة.` },
+      { term: `المحولات (Switches)`, def: `أجهزة ذكية ترسل البيانات إلى جهاز معين عبر الشبكة مما يجعل التواصل أسرع وأكثر كفاءة.` },
+      { term: `الشبكة العنكبوتية (WWW)`, def: `جزء من شبكة الإنترنت يتكون من صفحات ويب ومستندات مرتبطة بروابط تشعبية.` },
+      { term: `الإنترانت (Intranet)`, def: `شبكة خاصة مغلقة تقتصر على الأشخاص المنتمين إلى عمل أو مدرسة أو مؤسسة واحدة.` }
+    ],
+    examples: [
+      { text: `اتصال أجهزة حاسوب معمل المدرسة بطابعة واحدة مشتركة عبر شبكة محلية سلكية.`, enriched: false },
+      { text: `تصفح موقع بنك المعرفة المصري عبر متصفح الويب باستخدام شبكة Wi-Fi المنزلية.`, enriched: false },
+      { text: `استخدام نظام ذكاء اصطناعي في موجه المنزل لتقليل التقطيع أثناء مكالمة فيديو جماعية.`, enriched: true }
+    ],
+    mindMap: {
+      center: `شبكات الكمبيوتر`,
+      branches: [
+        { title: `أنواع الاتصال`, color: `#c2207f`, children: [
+          { label: `سلكية`, info: `تستخدم كابلات ومنافذ (Ports) لتوصيل الأجهزة بثبات.` },
+          { label: `لاسلكية Wi-Fi`, info: `تربط الأجهزة بموجات لاسلكية دون كابلات.` }
+        ]},
+        { title: `أجهزة الشبكة`, color: `#7c52aa`, children: [
+          { label: `المودم`, info: `يحول إشارة مزود خدمة الإنترنت ISP إلى إشارة رقمية.` },
+          { label: `المحولات Switches`, info: `توجه البيانات للجهاز المقصود بدقة.` }
+        ]},
+        { title: `الشبكات الكبرى`, color: `#0096cc`, children: [
+          { label: `الإنترنت وWWW`, info: `شبكة عالمية مفتوحة تضم ملايين المواقع.` },
+          { label: `الإنترانت`, info: `شبكة داخلية خاصة بمؤسسة أو مدرسة.` }
+        ]}
+      ]
+    },
+    modelType: `network`,
+    activityType: `networkBuilder`,
+    quiz: [
+      { q: `ما الجهاز الذي يحول إشارة مزود خدمة الإنترنت (ISP) إلى إشارة رقمية؟`, opts: [`الطابعة`, `المودم (Modem)`, `الماسح الضوئي`, `لوحة المفاتيح`], ans: 1, exp: `المودم يحول الإشارة القادمة من مزود الخدمة إلى إشارة رقمية تقرأها الأجهزة.` },
+      { q: `أي مما يلي يصف شبكة خاصة تقتصر على طلاب ومعلمي مدرسة واحدة فقط؟`, opts: [`الإنترانت`, `الشبكة العنكبوتية`, `الشبكة العالمية`, `الواقع المعزز`], ans: 0, exp: `الإنترانت شبكة مغلقة خاصة بمؤسسة أو مدرسة واحدة.` },
+      { q: `ما وظيفة المحولات (Switches) داخل الشبكة؟`, opts: [`تبريد الجهاز`, `إرسال البيانات إلى جهاز معين`, `حذف الملفات`, `تشغيل الصوت`], ans: 1, exp: `المحولات توجه حزم البيانات مباشرة نحو الجهاز المستهدف داخل الشبكة.` }
+    ]
+  },
+  {
+    id: 1, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 2, title: `التكنولوجيا المستقبلية`,
+    heroHost: `البطلة نورة`,
+    intro: `تخيّل أنك تزور الأهرامات أو تستكشف الفضاء وأنت جالس في فصلك! هيا نتعرف على التكنولوجيا المستقبلية المتطورة.`,
+    objectives: [
+      `التمييز بين الواقع الافتراضي (VR) والواقع المعزز (AR) والذكاء الاصطناعي (AI).`,
+      `استنتاج تطبيقات التكنولوجيا المستقبلية في التعليم والحياة اليومية.`,
+      `التعرف على معايير تقييم التكنولوجيا المتطورة وتأثيرها.`
+    ],
+    summary: `تشهد التكنولوجيا تطوراً مذهلاً يساعدنا في التعلم والعمل. من أبرز هذه التقنيات: الواقع الافتراضي (VR) وهو بيئة افتراضية ثلاثية الأبعاد تسمح للمستخدم باستكشاف محيطه والتفاعل معه وكأنه حقيقة عبر ارتداء سماعة الرأس VR. والواقع المعزز (AR) الذي يجمع بين العالم الحقيقي والواقع الافتراضي بإضافة صور ومجسمات ثلاثية الأبعاد إلى البيئة الحقيقية عبر كاميرا الهاتف أو الجهاز اللوحي. والذكاء الاصطناعي (AI) وهو قدرة الكمبيوتر على التفكير والتعلم واستنتاج الحلول. وعند تقييم التكنولوجيا المتطورة ننظر إلى سهولة استخدامها وموثوقيتها ومدى إفادتها في تحسين حياة الناس.`,
+    terms: [
+      { term: `الواقع الافتراضي (VR)`, def: `بيئة افتراضية ثلاثية الأبعاد تحجب العالم الحقيقي وتجعلك تشعر وكأنك داخل مكان آخر.` },
+      { term: `الواقع المعزز (AR)`, def: `تقنية تدمج عناصر رقمية ثلاثية الأبعاد مع العالم الحقيقي عبر شاشة الكاميرا.` },
+      { term: `الذكاء الاصطناعي (AI)`, def: `قدرة الآلة أو الكمبيوتر على التعلم والتفكير وحل المشكلات.` }
+    ],
+    examples: [
+      { text: `استخدام نظارة VR لزيارة المتاحف الأثرية البعيدة افتراضياً.`, enriched: false },
+      { text: `تطبيق هاتف يعرض مجسم قلب ثلاثي الأبعاد فوق طاولة الفصل بالواقع المعزز.`, enriched: false },
+      { text: `تطبيق فتح قفل الهاتف بالتعرف على الوجه باستخدام خوارزميات الذكاء الاصطناعي.`, enriched: true }
+    ],
+    mindMap: {
+      center: `التكنولوجيا المستقبلية`,
+      branches: [
+        { title: `الواقع الافتراضي VR`, color: `#c2207f`, children: [
+          { label: `سماعة VR`, info: `تغمر المستخدم في بيئة ثلاثية الأبعاد بالكامل.` },
+          { label: `التطبيقات`, info: `المحاكاة الطبية والرحلات الافتراضية.` }
+        ]},
+        { title: `الواقع المعزز AR`, color: `#0096cc`, children: [
+          { label: `دمج الواقع`, info: `يعرض مجسمات رقمية فوق البيئة الحقيقية.` },
+          { label: `التعليم التفاعلي`, info: `يجعل الأشكال الهندسية والتشريحية مرئية.` }
+        ]},
+        { title: `الذكاء الاصطناعي AI`, color: `#7c52aa`, children: [
+          { label: `التعلم والاستنتاج`, info: `يحاكي التفكير البشري في تحليل البيانات.` },
+          { label: `التنبؤ`, info: `يساعد في التوقعات والترجمة الفورية.` }
+        ]}
+      ]
+    },
+    modelType: `vr`,
+    activityType: `techClassifier`,
+    quiz: [
+      { q: `أي تقنية تدمج مجسمات رقمية مع العالم الحقيقي عبر كاميرا الهاتف؟`, opts: [`الواقع الافتراضي VR`, `الواقع المعزز AR`, `المودم`, `الإنترانت`], ans: 1, exp: `الواقع المعزز يضيف عناصر رقمية إلى العالم الحقيقي أمامك.` },
+      { q: `ماذا نحتاج لخوض تجربة غامرة بالكامل تحجب المحيط الحقيقي؟`, opts: [`سماعة الواقع الافتراضي VR`, `لوحة مفاتيح`, `محول شبكة`, `كابل توصيل`], ans: 0, exp: `سماعة الواقع الافتراضي VR تنقلك إلى بيئة ثلاثية الأبعاد كاملة.` },
+      { q: `قدرة الكمبيوتر على التعلم واستنتاج الحلول وتقليد التفكير البشري تُسمى:`, opts: [`الذكاء الاصطناعي`, `التخزين السحابي`, `الإنترانت`, `المصادقة`], ans: 0, exp: `الذكاء الاصطناعي AI يمكّن الأنظمة من التعلم وحل المشكلات.` }
+    ]
+  },
+  {
+    id: 2, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 3, title: `التكنولوجيا المتطورة لذوي الاحتياجات الخاصة`,
+    heroHost: `البطل زين`,
+    intro: `التكنولوجيا تفتح أبواب الأمل للجميع! هيا نستكشف التكنولوجيا المساعدة التي تدعم أصحاب الهمم في حياتهم اليومية.`,
+    objectives: [
+      `توضيح مفهوم التكنولوجيا المساعدة وأهميتها لأصحاب الهمم.`,
+      `ذكر أمثلة على أجهزة وبرمجيات مساعدة مثل القفازات الذكية وقارئات الشاشة.`,
+      `تقدير دور التقنية في تحقيق الاستقلالية والدمج المجتمعي.`
+    ],
+    summary: `تساعد التكنولوجيا المتطورة الأشخاص ذوي الهمم على أداء مهامهم اليومية واستقلالية التعلم والعمل. تشمل التكنولوجيا المساعدة (Assistive Technology): برامج قارئ الشاشة التي تحول النصوص الرقمية إلى صوت لضعاف البصر والمكفوفين، وطريقة برايل الرقمية للكتابة والقراءة. وكذلك القفازات الذكية التي تترجم لغة الإشارة إلى نص مكتوب أو صوت منطوق فوراً. وهناك أيضاً سماعات الأذن الذكية التي تساعد ضعاف السمع ويمكن ربطها بالهواتف الذكية، وأجهزة تكبير الشاشة، وبرامج تحويل الصوت إلى نص.`,
+    terms: [
+      { term: `التكنولوجيا المساعدة`, def: `أجهزة وبرامج مصممة لمساعدة الأشخاص ذوي الهمم على أداء المهام بسهولة واستقلالية.` },
+      { term: `القفازات الذكية`, def: `أجهزة استشعار ترتدى باليد لترجمة إشارات الصم إلى كلام أو نص فوري.` },
+      { term: `قارئات الشاشة`, def: `برمجيات تقرأ النصوص المعروضة على الشاشة بصوت واضح للمكفوفين.` }
+    ],
+    examples: [
+      { text: `استخدام طالب كفيف لبرنامج قارئ الشاشة مع لوحة مفاتيح برايل لقراءة دروسه.`, enriched: false },
+      { text: `تواصل شخص أصم مع موظف الاستقبال عبر قفاز ذكي يترجم الإشارة إلى صوت.`, enriched: false },
+      { text: `تفعيل خاصية الترجمة النصية الفورية (Live Captions) أثناء حضور ندوة تعليمية.`, enriched: true }
+    ],
+    mindMap: {
+      center: `التكنولوجيا لذوي الهمم`,
+      branches: [
+        { title: `دعم البصر`, color: `#c2207f`, children: [
+          { label: `قارئات الشاشة`, info: `تحول النص المكتوب إلى كلام مسموع.` },
+          { label: `شاشات برايل`, info: `تعرض الحروف كنقاط بارزة قابلة للّمس.` }
+        ]},
+        { title: `دعم السمع والنطق`, color: `#0096cc`, children: [
+          { label: `القفازات الذكية`, info: `تترجم لغة الإشارة إلى نص أو صوت.` },
+          { label: `سماعات الأذن الذكية`, info: `تتصل بالهاتف لتحسين وضوح الصوت.` }
+        ]},
+        { title: `الحركة والتعلم`, color: `#7c52aa`, children: [
+          { label: `تحويل الصوت لنص`, info: `يساعد من يواجهون صعوبة في الكتابة اليدوية.` },
+          { label: `الأطراف الذكية`, info: `تستجيب لإشارات العضلات بمرونة.` }
+        ]}
+      ]
+    },
+    modelType: `assistive`,
+    activityType: `assistiveMatcher`,
+    quiz: [
+      { q: `ما الأداة المناسبة لترجمة لغة الإشارة إلى نص أو صوت فوري؟`, opts: [`المودم`, `القفازات الذكية`, `قارئ الباركود`, `الفأرة التقليدية`], ans: 1, exp: `القفازات الذكية تلتقط حركة اليد وتترجم لغة الإشارة فوراً.` },
+      { q: `أي برنامج يساعد ضعاف البصر على سماع النصوص المكتوبة على الكمبيوتر؟`, opts: [`جدار الحماية`, `قارئ الشاشة`, `متصفح الألعاب`, `برنامج الرسم`], ans: 1, exp: `قارئ الشاشة يحول المحتوى النصي إلى صوت مسموع.` },
+      { q: `تهدف التكنولوجيا المساعدة بشكل رئيسي إلى:`, opts: [`زيادة استقلالية ذوي الهمم`, `زيادة حجم الملفات`, `إبطاء الإنترنت`, `تقليل الذاكرة`], ans: 0, exp: `التكنولوجيا المساعدة تمكّن أصحاب الهمم من التعلم والتواصل باستقلالية.` }
+    ]
+  },
+  {
+    id: 3, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 4, title: `أدوات البحث الرقمي`,
+    heroHost: `الروبوت بيتو`,
+    intro: `كيف نصل إلى المعلومة الصحيحة بسرعة من بين ملايين الصفحات؟ لنتعلم أسرار البحث الرقمي وقواعد البيانات الموثوقة!`,
+    objectives: [
+      `التمييز بين محركات البحث وقواعد البيانات والفهارس الإلكترونية.`,
+      `التعرف على أمثلة موثوقة مثل بنك المعرفة المصري ومكتبة الإسكندرية.`,
+      `استخدام كلمات مفتاحية دقيقة للحصول على نتائج بحث موثوقة.`
+    ],
+    summary: `أدوات البحث الرقمي تساعدنا في العثور على المعلومات بسرعة ودقة. تشمل محركات البحث العامة التي تبحث في الويب باستخدام الكلمات المفتاحية (Keywords)، ويجب تقييم نتائجها للتأكد من موثوقيتها. كما توجد قواعد البيانات (Databases) وهي مجموعات ضخمة من المعلومات المنظمة والمخزنة في أنظمة حاسوب، ومن أبرزها بنك المعرفة المصري (EKB) الذي يوفر مصادر علمية موثوقة ومجانية للمصريين، ومكتبة الإسكندرية الرقمية. وتوفر المكتبات أيضاً الفهارس الإلكترونية للبحث عن الكتب والمراجع المتوفرة داخل المكتبة عبر العنوان أو اسم المؤلف.`,
+    terms: [
+      { term: `محرك البحث`, def: `أداة رقمية تبحث في صفحات الإنترنت عبر الكلمات المفتاحية لعرض النتائج المرتبطة.` },
+      { term: `قاعدة البيانات`, def: `مجموعة منظمة من البيانات والمعلومات الموثوقة المخزنة إلكترونياً لسهولة البحث فيها.` },
+      { term: `بنك المعرفة المصري (EKB)`, def: `منصة رقمية مصرية تضم كتباً ومقالات ومصادر تعليمية موثوقة ومجانية.` }
+    ],
+    examples: [
+      { text: `البحث في بنك المعرفة المصري عن مقال علمي موثوق حول الطاقة الشمسية.`, enriched: false },
+      { text: `استخدام الفهرس الإلكتروني لمكتبة الإسكندرية للتحقق من وجود كتاب معين.`, enriched: false },
+      { text: `وضع علامتي تنصيص حول عبارة البحث لإيجاد تطابق حرفي دقيق.`, enriched: true }
+    ],
+    mindMap: {
+      center: `أدوات البحث الرقمي`,
+      branches: [
+        { title: `محركات البحث`, color: `#c2207f`, children: [
+          { label: `الكلمات المفتاحية`, info: `تحديد كلمات دقيقة يختصر وقت الوصول للمعلومة.` },
+          { label: `تقييم المصدر`, info: `التحقق من تاريخ النشر والمؤلف والجهة.` }
+        ]},
+        { title: `قواعد البيانات`, color: `#0096cc`, children: [
+          { label: `بنك المعرفة المصري`, info: `مصدر علمي مجاني وموثوق في مصر.` },
+          { label: `التنظيم`, info: `نتائجها مراجعة ومصنفة حسب الموضوع.` }
+        ]},
+        { title: `الفهارس الإلكترونية`, color: `#7c52aa`, children: [
+          { label: `مكتبة الإسكندرية`, info: `تتيح البحث عن المراجع داخل المكتبة.` },
+          { label: `طرق البحث`, info: `بالعنوان أو المؤلف أو رقم التصنيف.` }
+        ]}
+      ]
+    },
+    modelType: `search`,
+    activityType: `searchLab`,
+    quiz: [
+      { q: `أي منصة توفر مصادر تعليمية وعلمية موثوقة ومجانية في مصر؟`, opts: [`موقع عشوائي`, `بنك المعرفة المصري (EKB)`, `دردشة ألعاب`, `منشور مجهول`], ans: 1, exp: `بنك المعرفة المصري قاعدة بيانات وطنية موثوقة ومجانية.` },
+      { q: `للبحث عن كتاب داخل مكتبة معينة نستخدم:`, opts: [`الفهرس الإلكتروني للمكتبة`, `القفاز الذكي`, `جدار الحماية`, `سماعة VR`], ans: 0, exp: `الفهرس الإلكتروني يعرض الكتب والمراجع المتاحة في المكتبة.` },
+      { q: `مجموعة كبيرة ومنظمة من المعلومات المخزنة على الكمبيوتر تُسمى:`, opts: [`قاعدة بيانات`, `فيروس`, `شاشة توقف`, `لوحة ألعاب`], ans: 0, exp: `قاعدة البيانات تنظم المعلومات الموثوقة وتسهل استرجاعها.` }
+    ]
+  },
+  {
+    id: 4, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 5, title: `كيف تعمل أنظمة تشغيل الأجهزة؟`,
+    heroHost: `البطلة نورة`,
+    intro: `من دون نظام التشغيل، يصبح الهاتف أو الحاسوب مجرد قطعة صامتة! هيا نكتشف قائد الأوركسترا الذي يدير أجهزتنا.`,
+    objectives: [
+      `تعريف نظام التشغيل (OS) وذكر وظائفه الأساسية.`,
+      `المقارنة بين أنظمة تشغيل الحواسيب والهواتف والسيارات ذاتية القيادة.`,
+      `التعرف على دور لغات البرمجة مثل HTML في بناء التطبيقات والمواقع.`
+    ],
+    summary: `نظام التشغيل (Operating System - OS) هو البرنامج الرئيسي الذي يدير وظائف الجهاز المادية والبرمجية ويشغل البرامج والتطبيقات ويمثل حلقة الوصل بين المستخدم والجهاز. أشهر أنظمة تشغيل الحواسيب: Windows وmacOS وLinux، وأشهر أنظمة تشغيل الهواتف والأجهزة اللوحية: Android وiOS. ولا تقتصر أنظمة التشغيل على الحواسيب والهواتف، بل توجد في الروبوتات والسيارات ذاتية القيادة التي تعتمد على مستشعرات وأنظمة ذكية لاتخاذ القرارات. وتستخدم لغات البرمجة مثل لغة ترميز النص التشعبي HTML لإنشاء صفحات الويب التي نفتحها عبر المتصفحات.`,
+    terms: [
+      { term: `نظام التشغيل (OS)`, def: `البرنامج الذي يدير مكونات الجهاز ويشغل التطبيقات ويتيح التواصل بين المستخدم والجهاز.` },
+      { term: `Windows / macOS`, def: `أشهر أنظمة تشغيل أجهزة الكمبيوتر المكتبية والمحمولة.` },
+      { term: `Android / iOS`, def: `أشهر أنظمة تشغيل الهواتف الذكية والأجهزة اللوحية.` }
+    ],
+    examples: [
+      { text: `إدارة نظام Windows لفتح متصفح الويب والطابعة والملفات في وقت واحد.`, enriched: false },
+      { text: `عمل نظام iOS أو Android على هاتفك الذكي لتشغيل التطبيقات عبر اللمس.`, enriched: false },
+      { text: `استخدام نظام تشغيل متطور في سيارة ذاتية القيادة لقراءة إشارات المرور.`, enriched: false }
+    ],
+    mindMap: {
+      center: `أنظمة التشغيل OS`,
+      branches: [
+        { title: `أنظمة الكمبيوتر`, color: `#c2207f`, children: [
+          { label: `Windows`, info: `واسع الانتشار في الحواسيب الشخصية والمدارس.` },
+          { label: `macOS`, info: `نظام تشغيل حواسيب Apple.` }
+        ]},
+        { title: `أنظمة الهواتف`, color: `#0096cc`, children: [
+          { label: `Android`, info: `نظام مفتوح المصدر منتشر على كثير من الهواتف.` },
+          { label: `iOS`, info: `نظام خاص بهواتف iPhone وأجهزة iPad.` }
+        ]},
+        { title: `أنظمة متطورة`, color: `#7c52aa`, children: [
+          { label: `السيارات الذاتية`, info: `تجمع بيانات المستشعرات للقيادة الآمنة.` },
+          { label: `لغة HTML`, info: `لغة برمجة/ترميز لبناء صفحات الإنترنت.` }
+        ]}
+      ]
+    },
+    modelType: `os`,
+    activityType: `osSelector`,
+    quiz: [
+      { q: `ما البرنامج المسؤول عن إدارة مكونات الجهاز وتشغيل التطبيقات؟`, opts: [`نظام التشغيل (OS)`, `محرك البحث`, `الرسام`, `سماعة الرأس`], ans: 0, exp: `نظام التشغيل هو المدير الرئيسي لموارد الجهاز والبرامج.` },
+      { q: `أي من الأنظمة التالية يُستخدم أساساً في الهواتف الذكية؟`, opts: [`Windows 11`, `Android`, `macOS`, `Linux Desktop`], ans: 1, exp: `Android (مع iOS) من أشهر أنظمة تشغيل الهواتف الذكية.` },
+      { q: `ما اللغة المستخدمة عادةً في تصميم صفحات الويب وعرضها في المتصفح؟`, opts: [`HTML`, `PDF`, `USB`, `Wi-Fi`], ans: 0, exp: `HTML هي لغة ترميز النص التشعبي الأساسية لبناء صفحات الويب.` }
+    ]
+  },
+  {
+    id: 5, unit: 1, unitTitle: `الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا`,
+    num: 6, title: `أنا مصمم مواقع إنترنت`,
+    heroHost: `البطل زين`,
+    intro: `حان وقت الإبداع! اليوم ستصبح مصمم مواقع وتتعرف على وسوم لغة HTML التي تبني بها صفحات الويب.`,
+    objectives: [
+      `التعرف على لغة HTML ودورها في بناء هيكل صفحات الويب.`,
+      `فهم مكونات الوسم (Tag) في HTML: وسم البداية والمحتوى ووسم النهاية.`,
+      `تطبيق وسوم العناوين <h1> والفقرات <p> والروابط <a> والصور <img>.`
+    ],
+    summary: `تُستخدم لغة ترميز النص التشعبي (HTML) لإنشاء صفحات الويب وتنسيق محتواها ليقرأه المتصفح. يتكون العنصر في HTML غالباً من وسم بداية (Opening Tag)، والمحتوى، ووسم نهاية (Closing Tag). من أهم الوسوم: <h1> للعنوان الرئيسي الأكبر، و<h2> للعنوان الفرعي، و<p> لإضافة فقرة نصية، و<a> لإضافة رابط تشعبي ينقل المستخدم لصفحة أخرى، و<img> لإدراج صورة مع نص بديل (alt) يفيد قارئات الشاشة لذوي الهمم، و<strong> أو <b> لإبراز النص بخط عريض. الترتيب المنظم للعناوين والفقرات يجعل الموقع سهلاً وجذاباً للقراءة.`,
+    terms: [
+      { term: `HTML`, def: `لغة ترميز النص التشعبي المستخدمة لإنشاء صفحات الويب.` },
+      { term: `الوسم <h1>`, def: `وسم كتابة العنوان الرئيسي الأكبر في صفحة الويب.` },
+      { term: `الوسم <p>`, def: `وسم إنشاء فقرة نصية منظمة داخل الصفحة.` },
+      { term: `الوسم <a>`, def: `وسم إنشاء رابط تشعبي للانتقال إلى صفحة أو موقع آخر.` }
+    ],
+    examples: [
+      { text: `كتابة عنوان مدرستك داخل وسم <h1> ونبذة عنها داخل وسم <p>.`, enriched: false },
+      { text: `إضافة سمة alt داخل وسم الصورة <img> لوصف الصورة لقارئات الشاشة.`, enriched: false },
+      { text: `تنسيق صفحة تعريفية بسيطة عن مشروع علوم بالصف السادس باستخدام محرر نصوص.`, enriched: true }
+    ],
+    mindMap: {
+      center: `تصميم الويب بـ HTML`,
+      branches: [
+        { title: `وسوم النصوص`, color: `#c2207f`, children: [
+          { label: `<h1> - <h6>`, info: `العناوين من الأكبر <h1> إلى الأصغر <h6>.` },
+          { label: `<p>`, info: `تحديد الفقرات النصية بوضوح.` }
+        ]},
+        { title: `الوسائط والروابط`, color: `#0096cc`, children: [
+          { label: `<a>`, info: `إنشاء الروابط التشعبية href.` },
+          { label: `<img>`, info: `إدراج الصور مع وصف alt.` }
+        ]},
+        { title: `قواعد التصميم الجيد`, color: `#7c52aa`, children: [
+          { label: `التنظيم`, info: `تقسيم المحتوى إلى فقرات وعناوين واضحة.` },
+          { label: `إمكانية الوصول`, info: `استخدام النص البديل لدعم ذوي الهمم.` }
+        ]}
+      ]
+    },
+    modelType: `html`,
+    activityType: `htmlSandbox`,
+    quiz: [
+      { q: `أي وسم في HTML يُستخدم لكتابة العنوان الرئيسي الأكبر؟`, opts: [`<p>`, `<h1>`, `<a>`, `<img>`], ans: 1, exp: `الوسم <h1> مخصص للعنوان الرئيسي الأكبر في صفحة الويب.` },
+      { q: `ما وظيفة الوسم <p> في صفحة الويب؟`, opts: [`إضافة فيديو`, `كتابة فقرة نصية`, `إغلاق المتصفح`, `رسم جدول`], ans: 1, exp: `الحرف p اختصار لكلمة Paragraph أي فقرة نصية.` },
+      { q: `لماذا نضيف النص البديل (alt) للصور في HTML؟`, opts: [`لوصف الصورة لقارئات الشاشة`, `لتسريع البطارية`, `لتغيير لون المودم`, `لحذف الرابط`], ans: 0, exp: `النص البديل يصف الصورة لذوي الهمم ويظهر عند تعذر تحميلها.` }
+    ]
+  },
+  {
+    id: 6, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 1, title: `عالم الألعاب الإلكترونية: متعة وأمان`,
+    heroHost: `الروبوت بيتو`,
+    intro: `الألعاب الإلكترونية ممتعة جداً وتنمّي التفكير، لكن هل تعرف كيف تحمي صحتك وبياناتك أثناء اللعب؟`,
+    objectives: [
+      `التعرف على إيجابيات الألعاب الإلكترونية في تنمية التفكير والعمل الجماعي.`,
+      `تحديد المخاطر الجسدية والنفسية والأمنية للإفراط في اللعب.`,
+      `تطبيق قواعد اللعب الآمن وحماية البيانات الشخصية.`
+    ],
+    summary: `الألعاب الإلكترونية يمكن أن تنمي التفكير الإبداعي وحل المشكلات والعمل الجماعي عند استخدامها باعتدال. لكنها تحمل مخاطر إذا أفرطنا فيها أو أهملنا الأمان: مخاطر جسدية مثل إجهاد العين وآلام الظهر والرقبة وقلة النوم؛ ومخاطر نفسية مثل القلق أو العدوانية أو العزلة؛ ومخاطر أمنية مثل مشاركة البيانات الشخصية مع غرباء أو التعرض للتنمر والاحتيال في ساحات الدردشة. للعب الآمن: العب بأوقات محددة، لا تشارك اسمك الكامل أو عنوانك أو صورك مع غرباء، واستخدم أسماء مستعارة وكلمات مرور قوية بمشاركة والديك.`,
+    terms: [
+      { term: `المخاطر الجسدية`, def: `أضرار تصيب الجسم من الجلوس الطويل مثل إجهاد العين وآلام الظهر وقلة النوم.` },
+      { term: `المخاطر الأمنية`, def: `تهديدات مثل سرقة الحسابات أو استدراج اللاعبين لمشاركة بياناتهم الشخصية.` },
+      { term: `اللعب الآمن`, def: `تحديد وقت للعب واستخدام اسم مستعار وعدم التحدث مع غرباء.` }
+    ],
+    examples: [
+      { text: `اختيار لقب بطل مستعار في اللعبة بدلاً من كتابة الاسم الحقيقي أو المدرسة.`, enriched: false },
+      { text: `أخذ استراحة كل 30-45 دقيقة لإراحة العين وتحريك الجسم.`, enriched: false },
+      { text: `رفض رابط مجاني لربح عملات داخل اللعبة وإبلاغ ولي الأمر فوراً.`, enriched: true }
+    ],
+    mindMap: {
+      center: `الألعاب الإلكترونية الآمنة`,
+      branches: [
+        { title: `الفوائد`, color: `#15803d`, children: [
+          { label: `التفكير الإبداعي`, info: `تحفز التخطيط وحل الألغاز.` },
+          { label: `العمل الجماعي`, info: `تعزز التعاون ضمن فريق منظم.` }
+        ]},
+        { title: `المخاطر`, color: `#c53030`, children: [
+          { label: `جسدية ونفسية`, info: `إجهاد العين، قلة النوم، والتوتر.` },
+          { label: `أمنية`, info: `التنمر، والغرباء، وروابط الاحتيال.` }
+        ]},
+        { title: `قواعد الأمان`, color: `#0096cc`, children: [
+          { label: `حماية الخصوصية`, info: `عدم مشاركة العنوان أو الهاتف أو الصورة.` },
+          { label: `إشراف الأسرة`, info: `اختيار ألعاب مناسبة للعمر وتحديد الوقت.` }
+        ]}
+      ]
+    },
+    modelType: `gaming`,
+    activityType: `safetyAudit`,
+    quiz: [
+      { q: `أي من التصرفات التالية يضمن سلامتك داخل لعبة إلكترونية جماعية؟`, opts: [`كتابة عنوان منزلك`, `استخدام اسم مستعار`, `قبول روابط هدايا مجهولة`, `مشاركة كلمة المرور`], ans: 1, exp: `الاسم المستعار يحفظ خصوصيتك ويمنع الغرباء من تتبع بياناتك.` },
+      { q: `يُعد إجهاد العين وآلام الرقبة من:`, opts: [`المخاطر الجسدية للألعاب`, `المميزات التعليمية`, `أدوات البحث`, `أنظمة التشغيل`], ans: 0, exp: `الجلوس الطويل أمام الشاشات دون استراحة يسبب إجهاداً جسدياً.` },
+      { q: `ماذا تفعل إذا أرسل لك لاعب مجهول رسالة مسيئة أو طلب صورتك؟`, opts: [`ترسل الصورة`, `تتجاهله وتبلغ والديك وتحظره`, `ترد بإساءة`, `تعطيه كلمة مرورك`], ans: 1, exp: `الحظر وإبلاغ شخص بالغ موثوق هو التصرف الآمن دائماً.` }
+    ]
+  },
+  {
+    id: 7, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 2, title: `حماية بياناتي الرقمية`,
+    heroHost: `البطلة نورة`,
+    intro: `بياناتك هي كنزك الرقمي! كيف تغلق بابك الرقمي بأقفال ذكية لا يستطيع المخترقون فتحها؟`,
+    objectives: [
+      `التعرف على طرق حماية الأجهزة مثل كلمات المرور القوية والتشفير.`,
+      `فهم المصادقة ببصمة الإصبع والوجه (القياسات الحيوية Biometrics).`,
+      `تطبيق المصادقة متعددة العوامل (MFA) لزيادة الأمان.`
+    ],
+    summary: `لحماية بياناتنا الشخصية والمالية على الأجهزة، نحتاج إلى طبقات حماية متعددة. أولاً: كلمات المرور القوية التي تتكون من 8 حروف على الأقل وتجمع بين أحرف كبيرة وصغيرة وأرقام ورموز، ولا تتكرر عبر الحسابات. ثانياً: المصادقة متعددة العوامل (MFA) التي تطلب طريقتين على الأقل للتحقق من هويتك (مثل كلمة المرور + رمز يُرسل لهاتفك). ثالثاً: التشفير الكامل (Encryption) الذي يحول البيانات إلى رموز غير مفهومة لا يقرأها إلا المصرح لهم. رابعاً: القياسات الحيوية (Biometrics) مثل التعرف على الوجه أو بصمة الإصبع. ويجب عمل نسخ احتياطي للبيانات بانتظام.`,
+    terms: [
+      { term: `المصادقة متعددة العوامل (MFA)`, def: `تأكيد الهوية بطريقتين مختلفتين على الأقل مثل كلمة مرور ورمز تحقق.` },
+      { term: `التشفير (Encryption)`, def: `حماية المعلومات بتحويلها إلى رموز سرية لا يفتحها إلا الشخص المصرح له.` },
+      { term: `القياسات الحيوية (Biometrics)`, def: `استخدام سمات جسدية فريدة كبصمة الإصبع أو الوجه لفتح الجهاز.` }
+    ],
+    examples: [
+      { text: `تفعيل التحقق بخطوتين عبر رمز SMS بعد إدخال كلمة المرور.`, enriched: false },
+      { text: `فتح الهاتف الذكي ببصمة الإصبع أو التعرف على الوجه.`, enriched: false },
+      { text: `تغيير كلمة مرور بسيطة مثل 123456 إلى عبارة معقدة تضم رموزاً وأرقاماً.`, enriched: true }
+    ],
+    mindMap: {
+      center: `حماية البيانات الرقمية`,
+      branches: [
+        { title: `كلمات المرور`, color: `#c2207f`, children: [
+          { label: `القوة والتنوع`, info: `أحرف كبيرة وصغيرة وأرقام ورموز خاصة.` },
+          { label: `الخصوصية`, info: `كلمة مختلفة لكل حساب وعدم مشاركتها.` }
+        ]},
+        { title: `التحقق المتقدم`, color: `#7c52aa`, children: [
+          { label: `المصادقة MFA`, info: `تتطلب عاملين على الأقل لإثبات الهوية.` },
+          { label: `القياسات الحيوية`, info: `بصمة الإصبع أو مسح الوجه.` }
+        ]},
+        { title: `حماية الملفات`, color: `#0096cc`, children: [
+          { label: `التشفير`, info: `يحول البيانات لرموز تحميها أثناء النقل والتخزين.` },
+          { label: `النسخ الاحتياطي`, info: `حفظ نسخة إضافية للرجوع إليها عند الضياع.` }
+        ]}
+      ]
+    },
+    modelType: `security`,
+    activityType: `passwordLab`,
+    quiz: [
+      { q: `ما المقصود باستخدام بصمة الإصبع أو الوجه لفتح الهاتف؟`, opts: [`القياسات الحيوية (Biometrics)`, `الواقع الافتراضي`, `التداول المالي`, `الفهرس الإلكتروني`], ans: 0, exp: `القياسات الحيوية تعتمد على الصفات الفيزيائية الفريدة للشخص.` },
+      { q: `تطلب منك المنصة كلمة المرور ثم رمزاً يصل لهاتفك، هذا يُسمى:`, opts: [`التنمر`, `المصادقة متعددة العوامل (MFA)`, `الواقع المعزز`, `الإنترانت`], ans: 1, exp: `طلب أكثر من طريقة تحقق يرفع أمان الحساب ويُسمى MFA.` },
+      { q: `أي كلمة مرور هي الأقوى؟`, opts: [`123456`, `ahmed`, `K9#mP!24x`, `password`], ans: 2, exp: `كلمة المرور القوية تمزج بين أحرف كبيرة وصغيرة وأرقام ورموز.` }
+    ]
+  },
+  {
+    id: 8, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 3, title: `كن بطل الأمن السيبراني`,
+    heroHost: `البطل زين`,
+    intro: `المخترقون يرسلون رسائل خداعية! لنرتدِ درع الأمن السيبراني ونتعلم كيف نكتشف التهديدات ونواجهها.`,
+    objectives: [
+      `التعرف على التهديدات السيبرانية مثل التصيد الاحتيالي وبرمجيات التخويف.`,
+      `تطبيق إجراءات الأمان اليومية كاستخدام برامج مكافحة الفيروسات وتحديث الأجهزة.`,
+      `معرفة الخطوات الصحيحة للتصرف عند الاشتباه في اختراق.`
+    ],
+    summary: `الأمن السيبراني هو حماية الأجهزة والبيانات من الهجمات الرقمية. من أبرز التهديدات: البرمجيات الخبيثة (Malware)، وبرمجيات التخويف (Scareware) التي تظهر نافذة وهمية تدعي إصابة جهازك بفيروس لدفعك لتحميل ملف ضار، والتصيد الاحتيالي (Phishing) عبر رسائل بريد أو روابط مزيفة تسرق بياناتك، وانتحال الهوية (Spoofing). للحماية: استخدم برامج مكافحة الفيروسات، حدّث نظام التشغيل باستمرار، ولا تنقر على الروابط المجهولة. وإذا تعرضت للاختراق: أبلغ شخصاً بالغاً موثوقاً، غيّر كلمات المرور، وافحص جهازك ببرنامج الحماية.`,
+    terms: [
+      { term: `برمجيات التخويف (Scareware)`, def: `رسائل منبثقة مزيفة تخيف المستخدم بأن جهازه مخترق لحثه على تنزيل ملف ضار.` },
+      { term: `التصيد الاحتيالي (Phishing)`, def: `رسائل أو روابط خادعة تتنكر كجهات موثوقة لسرقة كلمات المرور والبيانات.` },
+      { term: `الأمن السيبراني`, def: `مجموعة الإجراءات والأدوات لحماية الشبكات والأجهزة من الهجمات الإلكترونية.` }
+    ],
+    examples: [
+      { text: `رفض نافذة منبثقة تقول "جهازك في خطر اضغط هنا لتنظيفه فوراً".`, enriched: false },
+      { text: `تحديث نظام التشغيل وتطبيقات الهاتف لإغلاق الثغرات الأمنية.`, enriched: false },
+      { text: `فصل الإنترنت وتغيير كلمات المرور وإبلاغ ولي الأمر عند ملاحظة نشاط غريب.`, enriched: false }
+    ],
+    mindMap: {
+      center: `بطل الأمن السيبراني`,
+      branches: [
+        { title: `أشهر التهديدات`, color: `#c53030`, children: [
+          { label: `التصيد Phishing`, info: `رسائل مزورة تطلب تحديث بياناتك أو الدخول لرابط.` },
+          { label: `التخويف Scareware`, info: `إنذارات كاذبة لإجبارك على تحميل برمجية خبيثة.` }
+        ]},
+        { title: `الوقاية`, color: `#0096cc`, children: [
+          { label: `مكافحة الفيروسات`, info: `تفحص الملفات وتمنع البرمجيات الضارة.` },
+          { label: `تحديث البرامج`, info: `يسد الثغرات التي يستغلها المخترقون.` }
+        ]},
+        { title: `عند الاختراق`, color: `#7c52aa`, children: [
+          { label: `إبلاغ راشد`, info: `أخبر والديك أو معلمك أو الجهات المختصة فوراً.` },
+          { label: `تغيير الأسرار`, info: `تبديل كلمات المرور وفحص الجهاز.` }
+        ]}
+      ]
+    },
+    modelType: `shield`,
+    activityType: `phishingSpotter`,
+    quiz: [
+      { q: `ظهرت نافذة تزعم أن جهازك مصاب بـ 10 فيروسات وتطلب منك الضغط لتحميل برنامج مجاني، هذا يُسمى:`, opts: [`برمجيات التخويف (Scareware)`, `التخزين السحابي`, `لغة HTML`, `المحولات`], ans: 0, exp: `برمجيات التخويف تستخدم الذعر لخداعك وتحميل برامج ضارة.` },
+      { q: `ما الخطوة الأولى الأصح عند الشك في تعرض حسابك للاختراق؟`, opts: [`إهمال الأمر`, `إبلاغ شخص بالغ وتغيير كلمة المرور`, `نشر الخبر للغرباء`, `إرسال بياناتك للمخترق`], ans: 1, exp: `إبلاغ والديك وتغيير كلمة المرور وفحص الجهاز يحمي حسابك بسرعة.` },
+      { q: `كيف تحمي جهازك من الثغرات الأمنية الجديدة؟`, opts: [`إبقاء البرامج قديمة`, `تحديث نظام التشغيل ومكافح الفيروسات`, `فتح كل الروابط`, `مشاركة الواي فاي مع الجميع`], ans: 1, exp: `التحديثات الدورية تسد الثغرات الأمنية وتضيف حماية محدثة.` }
+    ]
+  },
+  {
+    id: 9, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 4, title: `التداول المالي`,
+    heroHost: `الروبوت بيتو`,
+    intro: `كيف تبيع الشركات أسهمها وكيف يتابع المستثمرون السوق بأمان عبر الإنترنت؟ لنتعرف على أساسيات التداول المالي الإلكتروني.`,
+    objectives: [
+      `التعرف على مفهوم البورصة والأسهم والتداول المالي الإلكتروني.`,
+      `معرفة دور الوسطاء الماليين والروبوتات الاستشارية (Robo-advisors).`,
+      `التمييز بين التداول الآمن والمخاطر المالية عبر الإنترنت.`
+    ],
+    summary: `التداول المالي الإلكتروني هو شراء وبيع الأسهم والسندات عبر الإنترنت. البورصة (مثل البورصة المصرية) هي سوق منظم يتم فيه بيع وشراء أسهم الشركات؛ والسهم هو حصة أو جزء من ملكية شركة. في الماضي كان التداول يتم حضورياً عبر وسطاء ماليين فقط، أما اليوم فيمكن عبر المنصات الرقمية الموثوقة متابعة الأسعار وتنفيذ الصفقات بمساعدة الوسطاء الماليين المعتمدين أو تطبيقات التداول المالي والروبوتات الاستشارية التي تقدم تحليلات. وللأمان المالي يجب التحقق من ترخيص المنصة وعدم تصديق وعود الربح السريع المجهولة.`,
+    terms: [
+      { term: `البورصة`, def: `سوق منظم لبيع وشراء أسهم الشركات والسندات المالية.` },
+      { term: `السهم (Stock)`, def: `جزء أو حصة صغيرة من ملكية شركة معينة.` },
+      { term: `التداول الإلكتروني`, def: `إجراء عمليات البيع والشراء في السوق المالي عبر الإنترنت.` }
+    ],
+    examples: [
+      { text: `متابعة مؤشرات البورصة المصرية عبر موقعها الرسمي المعتمد.`, enriched: false },
+      { text: `استشارة وسيط مالي مرخص قبل اتخاذ قرار استثماري.`, enriched: false },
+      { text: `رفض إعلان عبر التواصل الاجتماعي يعد بمضاعفة النقود خلال ساعة.`, enriched: true }
+    ],
+    mindMap: {
+      center: `التداول المالي الإلكتروني`,
+      branches: [
+        { title: `المفاهيم الأساسية`, color: `#c2207f`, children: [
+          { label: `البورصة`, info: `سوق منظم لتداول الأوراق المالية مثل البورصة المصرية.` },
+          { label: `الأسهم`, info: `حصص في ملكية الشركات تتغير قيمتها وفق الأداء.` }
+        ]},
+        { title: `أدوات التداول`, color: `#0096cc`, children: [
+          { label: `الوسيط المالي`, info: `خبير مرخص ينفذ ويوجه عمليات البيع والشراء.` },
+          { label: `المنصات الذكية`, info: `تطبيقات موثوقة وروبوتات استشارية للتحليل.` }
+        ]},
+        { title: `الأمان المالي`, color: `#7c52aa`, children: [
+          { label: `الترخيص`, info: `التعامل فقط مع منصات خاضعة للرقابة.` },
+          { label: `الحذر من الاحتيال`, info: `تجنب عروض الثراء السريع الوهمية.` }
+        ]}
+      ]
+    },
+    modelType: `stocks`,
+    activityType: `stockSim`,
+    quiz: [
+      { q: `ماذا يُطلق على حصة صغيرة من ملكية شركة مطروحة للتداول؟`, opts: [`السهم`, `المودم`, `الوسم`, `الإنترانت`], ans: 0, exp: `السهم يمثل جزءاً من ملكية الشركة في سوق البورصة.` },
+      { q: `ما القاعدة الذهبية قبل استخدام أي تطبيق للتداول المالي؟`, opts: [`التأكد من أنه مرخص وموثوق`, `مشاركة كلمة المرور`, `إغلاق مكافح الفيروسات`, `تصديق الإعلانات المجهولة`], ans: 0, exp: `يجب التعامل فقط مع الوسطاء والمنصات المالية المرخصة.` },
+      { q: `السوق المنظم لبيع وشراء أسهم الشركات في مصر يُسمى:`, opts: [`البورصة المصرية`, `الشبكة العنكبوتية`, `جدار الحماية`, `الواقع المعزز`], ans: 0, exp: `البورصة المصرية هي السوق المنظم لتداول الأسهم والسندات.` }
+    ]
+  },
+  {
+    id: 10, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 5, title: `الحوسبة السحابية`,
+    heroHost: `البطلة نورة`,
+    intro: `هل يمكنك فتح ملفاتك المدرسية من أي جهاز دون فلاشة USB؟ نعم، بفضل الحوسبة السحابية!`,
+    objectives: [
+      `توضيح مفهوم الحوسبة السحابية (Cloud Computing) ومبدأ عملها.`,
+      `تحديد مميزات الحوسبة السحابية مثل توفير المساحة وسهولة المشاركة.`,
+      `معرفة عيوبها أو تحدياتها مثل الحاجة للإنترنت وتكلفة المساحات الكبيرة.`
+    ],
+    summary: `الحوسبة السحابية (Cloud Computing) هي تقنية تتيح تخزين البيانات والبرامج والوصول إليها عبر خوادم بعيدة متصلة بالإنترنت بدلاً من تخزينها فقط على القرص الصلب لجهازك. من مميزاتها: تحرير مساحة على جهازك، إمكانية الوصول لملفاتك من أي مكان وفي أي وقت، النسخ الاحتياطي التلقائي، وسهولة مشاركة الملفات مع الزملاء وتشفيرها. ومن تحدياتها: تتطلب اتصالاً مستقراً بالإنترنت، وقد تتطلب رسوماً عند الحاجة لمساحة تخزين أكبر، كما يجب حماية الحساب بكلمة مرور قوية ومصادقة متعددة العوامل لحماية الخصوصية.`,
+    terms: [
+      { term: `الحوسبة السحابية`, def: `تخزين البيانات وتشغيل البرامج عبر خوادم على الإنترنت للوصول إليها من أي جهاز.` },
+      { term: `النسخ الاحتياطي السحابي`, def: `حفظ نسخة من ملفاتك تلقائياً على السحابة لحمايتها من الفقدان.` },
+      { term: `الخوادم (Servers)`, def: `أجهزة حاسوب عملاقة تخزن بيانات المستخدمين وتدير خدمات السحابة.` }
+    ],
+    examples: [
+      { text: `فتح عرض تقديمي أعددته في المنزل على جهاز الفصل عبر السحابة.`, enriched: false },
+      { text: `حفظ صور المشروع المدرسي سحابياً لتوفير مساحة على الهاتف.`, enriched: false },
+      { text: `تفعيل تشفير الحساب والمصادقة بخطوتين قبل رفع أي مستندات مهمة.`, enriched: true }
+    ],
+    mindMap: {
+      center: `الحوسبة السحابية`,
+      branches: [
+        { title: `المميزات`, color: `#15803d`, children: [
+          { label: `الوصول من أي مكان`, info: `فتح الملفات من الهاتف أو اللوحي أو الحاسوب.` },
+          { label: `النسخ الاحتياطي`, info: `حماية الملفات إذا تعطل جهازك.` }
+        ]},
+        { title: `التحديات`, color: `#d96a00`, children: [
+          { label: `الاعتماد على الإنترنت`, info: `تحتاج اتصالاً للوصول للملفات غير المحفوظة محلياً.` },
+          { label: `التكلفة والأمان`, info: `المساحات الكبيرة مدفوعة وتلزمها حماية قوية.` }
+        ]},
+        { title: `حماية السحابة`, color: `#7c52aa`, children: [
+          { label: `كلمة مرور قوية`, info: `تمنع الوصول غير المصرح به.` },
+          { label: `المصادقة MFA`, info: `تضيف طبقة تأكيد إضافية عند تسجيل الدخول.` }
+        ]}
+      ]
+    },
+    modelType: `cloud`,
+    activityType: `cloudPlanner`,
+    quiz: [
+      { q: `أي من الآتي يُعد من أهم مميزات الحوسبة السحابية؟`, opts: [`الوصول للملفات من أي مكان عبر الإنترنت`, `العمل دون كهرباء للأبد`, `إلغاء الحاجة لكلمات المرور`, `زيادة وزن الجهاز`], ans: 0, exp: `تتيح السحابة الوصول إلى ملفاتك من أي جهاز متصل بالإنترنت.` },
+      { q: `ما أبرز تحدٍّ قد يواجهك عند استخدام التخزين السحابي؟`, opts: [`انقطاع الاتصال بالإنترنت`, `صغر حجم الشاشة`, `تغير لون لوحة المفاتيح`, `سرعة الطابعة`], ans: 0, exp: `الوصول إلى الملفات السحابية يتطلب غالباً اتصالاً بالإنترنت.` },
+      { q: `لحماية ملفاتك المخزنة على السحابة من السرقة يجب استخدام:`, opts: [`كلمة مرور قوية ومصادقة MFA`, `كلمة مرور 1111`, `مشاركة الرابط مع الغرباء`, `إيقاف التحديثات`], ans: 0, exp: `كلمة المرور القوية وMFA تحميان حسابك السحابي من الاختراق.` }
+    ]
+  },
+  {
+    id: 11, unit: 2, unitTitle: `الوحدة الثانية: احتياطات الأمن والسلامة الرقمية`,
+    num: 6, title: `تطبيقات التخزين السحابي`,
+    heroHost: `البطل زين`,
+    intro: `ختامها مسك! لنتعلم كيف نستخدم تطبيقات التخزين السحابي مثل OneDrive وGoogle Drive لنعمل معاً في فريق واحد!`,
+    objectives: [
+      `التعرف على أشهر تطبيقات التخزين السحابي مثل Microsoft OneDrive وGoogle Drive.`,
+      `تطبيق خطوات رفع الملفات وتنظيم المجلدات السحابية.`,
+      `ضبط أذونات المشاركة (للعرض فقط أو للتعديل) بأمان.`
+    ],
+    summary: `من أشهر تطبيقات التخزين السحابي الموثوقة: Microsoft OneDrive (المدمج مع حزمة Microsoft 365) وGoogle Drive. لرفع ملف إلى OneDrive أو Drive: نسجل الدخول، ننشئ مجلداً منظماً، نضغط على "جديد" أو "تحميل" (Upload)، ثم نختار الملف أو المجلد من جهازنا. وعند مشاركة ملف مع زملاء أو معلم، نحدد الصلاحيات بدقة: "للعرض فقط" (View) لمنع التعديل غير المرغوب، أو "للتعديل" (Edit) للعمل الجماعي المتزامن على المشروع. ونختار دائماً ألا نمنح صلاحية التعديل أو الرابط العام إلا للأشخاص الموثوقين.`,
+    terms: [
+      { term: `OneDrive / Google Drive`, def: `من أشهر تطبيقات التخزين السحابي لرفع الملفات ومشاركتها والعمل عليها عبر الإنترنت.` },
+      { term: `التحميل (Upload)`, def: `رفع ملف أو مجلد من جهازك الشخصي لحفظه داخل السحابة.` },
+      { term: `أذونات المشاركة`, def: `تحديد صلاحية المستخدمين الآخرين للملف: عرض فقط أو تعليق أو تعديل.` }
+    ],
+    examples: [
+      { text: `مشاركة ملف بحث جماعي في OneDrive مع فريقك بصلاحية "يمكنه التعديل".`, enriched: false },
+      { text: `إرسال واجب مكتمل للمعلم بصلاحية "للعرض فقط" أو عبر رابط محدد له.`, enriched: false },
+      { text: `ترتيب مجلدات السحابة حسب المواد الدراسية لتسهيل الوصول قبل الاختبارات.`, enriched: true }
+    ],
+    mindMap: {
+      center: `تطبيقات التخزين السحابي`,
+      branches: [
+        { title: `أشهر التطبيقات`, color: `#0096cc`, children: [
+          { label: `Microsoft OneDrive`, info: `يرتبط بـ Word وPowerPoint ويتيح التحرير المتزامن.` },
+          { label: `Google Drive`, info: `يوفر مساحة مجانية ومشاركة سلسة للملفات.` }
+        ]},
+        { title: `إدارة الملفات`, color: `#c2207f`, children: [
+          { label: `رفع Upload`, info: `نقل الملفات والمجلدات من الجهاز للسحابة.` },
+          { label: `تنظيم المجلدات`, info: `تسمية المجلدات بوضوح لسهولة البحث.` }
+        ]},
+        { title: `إعدادات المشاركة`, color: `#7c52aa`, children: [
+          { label: `عرض فقط View`, info: `يقرأ الشخص الملف دون تغييره.` },
+          { label: `تعديل Edit`, info: `يسمح للفريق بالتعاون والكتابة معاً.` }
+        ]}
+      ]
+    },
+    modelType: `drive`,
+    activityType: `driveShareLab`,
+    quiz: [
+      { q: `عند مشاركة ملف نهائي للقراءة فقط دون تغيير محتواه نختار صلاحية:`, opts: [`التعديل الكامل`, `للعرض فقط (View)`, `الحذف`, `الترقية`], ans: 1, exp: `صلاحية للعرض فقط تسمح بالقراءة دون تعديل الملف.` },
+      { q: `أي من التطبيقات التالية يُعد تطبيق تخزين سحابي شهيراً من مايكروسوفت؟`, opts: [`OneDrive`, `Paint`, `Calculator`, `HTML`], ans: 0, exp: `Microsoft OneDrive من أشهر تطبيقات التخزين السحابي.` },
+      { q: `عملية نقل ملف من حاسوبك إلى مجلدك في Google Drive تُسمى:`, opts: [`التحميل/الرفع (Upload)`, `التشفير`, `الواقع المعزز`, `التصيد`], ans: 0, exp: `الرفع (Upload) يرسل الملف من جهازك إلى الخادم السحابي.` }
+    ]
+  }
+];
+
+// ==================== 2. APP STATE & PERSISTENCE ====================
+const DEFAULT_STATE = {
+  stars: 0,
+  xp: 0,
+  soundEnabled: true,
+  currentView: `world`,
+  currentLessonId: 0,
+  lessonProgress: {}, // { [id]: { read: bool, mindmap: bool, activity: bool, quiz: bool } }
+  treasureSolved: []
+};
+let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let activeMindMapNode = null;
+let mindMapExpanded = {};
+let mindMapFull = false;
+
+async function loadInitialState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        appState = Object.assign({}, DEFAULT_STATE, saved);
+        if (!appState.lessonProgress) appState.lessonProgress = {};
+        if (!Array.isArray(appState.treasureSolved)) appState.treasureSolved = [];
+      }
+    }
+  } catch (e) {
+    // Fallback cleanly to defaults
+  }
+}
+
+async function saveState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    }
+  } catch (e) {
+    // Ignore transient persistence errors
+  }
+}
+
+// ==================== 3. WEB AUDIO SFX ====================
+let audioCtx = null;
+function playSfx(type) {
+  if (!appState.soundEnabled) return;
+  try {
+    const AudioC = window.AudioContext || window.webkitAudioContext;
+    if (!AudioC) return;
+    if (!audioCtx) audioCtx = new AudioC();
+    if (audioCtx.state === `suspended`) audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === `ok`) {
+      osc.type = `triangle`;
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.29);
+    } else if (type === `bad`) {
+      osc.type = `sawtooth`;
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === `win`) {
+      [523, 659, 784, 1046].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = `sine`;
+        o.frequency.setValueAtTime(freq, now + i * 0.08);
+        g.gain.setValueAtTime(0.12, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + i * 0.08);
+        o.stop(now + i * 0.08 + 0.26);
+      });
+    } else {
+      osc.type = `sine`;
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  appState.soundEnabled = !appState.soundEnabled;
+  const lbl = document.getElementById(`sound-label`);
+  if (lbl) lbl.textContent = appState.soundEnabled ? `الصوت: مفعل` : `الصوت: صامت`;
+  if (appState.soundEnabled) playSfx(`click`);
+  saveState();
+}
+
+function addReward(stars, xp) {
+  appState.stars += stars;
+  appState.xp += xp;
+  updateHud();
+  saveState();
+}
+
+function getLessonPct(id) {
+  const p = appState.lessonProgress[id];
+  if (!p) return 0;
+  let score = 0;
+  if (p.read) score += 25;
+  if (p.mindmap) score += 25;
+  if (p.activity) score += 25;
+  if (p.quiz) score += 25;
+  return score;
+}
+
+function markLessonPart(id, part) {
+  if (!appState.lessonProgress[id]) {
+    appState.lessonProgress[id] = { read: false, mindmap: false, activity: false, quiz: false };
+  }
+  const already = appState.lessonProgress[id][part];
+  appState.lessonProgress[id][part] = true;
+  if (!already) {
+    addReward(1, 25);
+  } else {
+    updateHud();
+    saveState();
+  }
+  updateLessonPctUI(id);
+}
+
+function updateLessonPctUI(id) {
+  const pct = getLessonPct(id);
+  const txt = document.getElementById(`lesson-pct-text`);
+  const bar = document.getElementById(`lesson-pct-bar`);
+  if (txt) txt.textContent = pct + `%`;
+  if (bar) bar.style.width = pct + `%`;
+}
+
+function updateHud() {
+  const starsEl = document.getElementById(`hud-stars`);
+  const xpEl = document.getElementById(`hud-xp`);
+  const progEl = document.getElementById(`hud-progress`);
+  const rankEl = document.getElementById(`rank-badge`);
+  const completedCount = LESSONS.filter(l => getLessonPct(l.id) === 100).length;
+  if (starsEl) starsEl.textContent = `★ ` + appState.stars + ` نجمة`;
+  if (xpEl) xpEl.textContent = appState.xp + ` XP`;
+  if (progEl) progEl.textContent = completedCount + ` / 12 درس`;
+  if (rankEl) {
+    let rank = `مستكشف رقمي`;
+    if (appState.xp >= 500) rank = `قائد الأمن السيبراني`;
+    else if (appState.xp >= 250) rank = `مهندس السحابة`;
+    else if (appState.xp >= 100) rank = `بطل الشبكات`;
+    rankEl.textContent = `المستوى: ` + rank;
+  }
+  const soundLbl = document.getElementById(`sound-label`);
+  if (soundLbl) soundLbl.textContent = appState.soundEnabled ? `الصوت: مفعل` : `الصوت: صامت`;
+  renderWorldPortalsList();
+}
+
+function handleResetProgress(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `تأكيد المسح؟`;
+    btn.classList.add(`btn-danger`);
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `إعادة التعيين`;
+        btn.classList.remove(`btn-danger`);
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `إعادة التعيين`;
+  btn.classList.remove(`btn-danger`);
+  appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  updateHud();
+  renderLesson(appState.currentLessonId);
+  playSfx(`click`);
+}
+
+function switchView(viewName) {
+  appState.currentView = viewName;
+  [`world`, `lessons`, `games`].forEach(v => {
+    const sec = document.getElementById(`view-` + v);
+    const nav = document.getElementById(`nav-` + v);
+    if (sec) sec.classList.toggle(`active`, v === viewName);
+    if (nav) nav.classList.toggle(`active`, v === viewName);
+  });
+  playSfx(`click`);
+  if (viewName === `world`) resizeWorldCanvas();
+  if (viewName === `lessons`) {
+    renderLesson(appState.currentLessonId);
+  }
+  if (viewName === `games`) {
+    renderGamesCatalog();
+  }
+  saveState();
+}
+
+// ==================== 4. THREE.JS 3D WORLD & LESSON PREVIEWS ====================
+let worldScene, worldCamera, worldRenderer, worldAnimId;
+let robotGroup, playerGroup;
+let interactiveObjects = [];
+let cameraTargetPos = { x: 0, y: 14, z: 24 };
+let cameraLookAt = { x: 0, y: 2, z: 0 };
+let orbitAngle = 0.25, orbitRadius = 26, orbitHeight = 14;
+let isDraggingWorld = false, prevPointer = { x: 0, y: 0 }, dragDist = 0;
+
+function initWorld3D() {
+  const canvas = document.getElementById(`world-canvas`);
+  if (!canvas || typeof THREE === `undefined`) return;
+  const stage = canvas.parentElement;
+  const w = stage ? stage.clientWidth : 700;
+  const h = stage ? stage.clientHeight : 500;
+
+  worldScene = new THREE.Scene();
+  worldScene.background = new THREE.Color(0x140d26);
+  worldScene.fog = new THREE.FogExp2(0x140d26, 0.014);
+
+  worldCamera = new THREE.PerspectiveCamera(48, w / Math.max(h, 1), 0.1, 200);
+  worldRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  worldRenderer.setSize(w, h);
+  worldRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  worldRenderer.shadowMap.enabled = true;
+
+  // Lights
+  const hemi = new THREE.HemisphereLight(0xf0c8ff, 0x1d1433, 1.1);
+  worldScene.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.25);
+  dir.position.set(18, 28, 16);
+  dir.castShadow = true;
+  worldScene.add(dir);
+  const accentLight = new THREE.PointLight(0xc2207f, 2.5, 35);
+  accentLight.position.set(-8, 6, 0);
+  worldScene.add(accentLight);
+  const skyLight = new THREE.PointLight(0x0096cc, 2.5, 35);
+  skyLight.position.set(8, 6, 0);
+  worldScene.add(skyLight);
+
+  // Futuristic Grid & Ground
+  const ground = new THREE.Mesh(
+    new THREE.CylinderGeometry(28, 28, 0.8, 48),
+    new THREE.MeshStandardMaterial({ color: 0x22153c, roughness: 0.7, metalness: 0.2 })
+  );
+  ground.position.y = -0.4;
+  ground.receiveShadow = true;
+  worldScene.add(ground);
+  const grid = new THREE.GridHelper(52, 26, 0xc2207f, 0x3b255e);
+  grid.position.y = 0.02;
+  worldScene.add(grid);
+
+  // Stars
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = [];
+  for (let i = 0; i < 240; i++) {
+    starPos.push((Math.random() - 0.5) * 120, Math.random() * 45 + 10, (Math.random() - 0.5) * 120);
+  }
+  starGeo.setAttribute(`position`, new THREE.Float32BufferAttribute(starPos, 3));
+  worldScene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf8d8ff, size: 0.35 })));
+
+  // Unit 1 Building (Tech & Networks Tower)
+  const u1Group = new THREE.Group();
+  u1Group.position.set(-10, 0, -4);
+  const u1Base = new THREE.Mesh(
+    new THREE.BoxGeometry(6, 9, 6),
+    new THREE.MeshStandardMaterial({ color: 0xc2207f, roughness: 0.3, metalness: 0.4 })
+  );
+  u1Base.position.y = 4.5;
+  u1Base.castShadow = true;
+  u1Group.add(u1Base);
+  const u1Dome = new THREE.Mesh(
+    new THREE.OctahedronGeometry(2.2, 0),
+    new THREE.MeshStandardMaterial({ color: 0xf080c0, emissive: 0x601040, metalness: 0.5 })
+  );
+  u1Dome.position.y = 10.8;
+  u1Group.add(u1Dome);
+  u1Group.userData = { type: `unit`, unit: 1, label: `برج الوحدة الأولى: دور تكنولوجيا المعلومات` };
+  worldScene.add(u1Group);
+  interactiveObjects.push(u1Group);
+
+  // Unit 2 Building (Cyber Safety Fortress)
+  const u2Group = new THREE.Group();
+  u2Group.position.set(10, 0, -4);
+  const u2Base = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.2, 3.8, 8.5, 6),
+    new THREE.MeshStandardMaterial({ color: 0x0096cc, roughness: 0.3, metalness: 0.45 })
+  );
+  u2Base.position.y = 4.25;
+  u2Base.castShadow = true;
+  u2Group.add(u2Base);
+  const u2Shield = new THREE.Mesh(
+    new THREE.TorusGeometry(2.1, 0.35, 12, 24),
+    new THREE.MeshStandardMaterial({ color: 0x7c52aa, emissive: 0x2a1450 })
+  );
+  u2Shield.position.y = 9.8;
+  u2Group.add(u2Shield);
+  u2Group.userData = { type: `unit`, unit: 2, label: `قلعة الوحدة الثانية: الأمن والسلامة الرقمية` };
+  worldScene.add(u2Group);
+  interactiveObjects.push(u2Group);
+
+  // Game Island
+  const gameIsland = new THREE.Group();
+  gameIsland.position.set(0, 0, -13);
+  const pad = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.5, 5, 1.2, 16),
+    new THREE.MeshStandardMaterial({ color: 0x7c52aa, roughness: 0.4 })
+  );
+  pad.position.y = 0.6;
+  gameIsland.add(pad);
+  const trophy = new THREE.Mesh(
+    new THREE.ConeGeometry(1.6, 3.6, 5),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, metalness: 0.6 })
+  );
+  trophy.position.y = 3.2;
+  gameIsland.add(trophy);
+  gameIsland.userData = { type: `games`, label: `جزيرة الألعاب التعليمية (30 لعبة)` };
+  worldScene.add(gameIsland);
+  interactiveObjects.push(gameIsland);
+
+  // 12 Lesson Portals
+  LESSONS.forEach((lesson, idx) => {
+    const isU1 = lesson.unit === 1;
+    const localIdx = isU1 ? idx : idx - 6;
+    const angle = (localIdx / 5) * Math.PI * 0.9 - Math.PI * 0.45;
+    const cx = isU1 ? -10 : 10;
+    const cz = -2;
+    const r = 6.8;
+    const px = cx + Math.sin(angle) * r;
+    const pz = cz + Math.cos(angle) * r + 3.5;
+
+    const pGroup = new THREE.Group();
+    pGroup.position.set(px, 0, pz);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.16, 12, 28),
+      new THREE.MeshStandardMaterial({
+        color: isU1 ? 0xf080c0 : 0x38bdf8,
+        emissive: isU1 ? 0x801050 : 0x004466
+      })
+    );
+    ring.position.y = 1.6;
+    pGroup.add(ring);
+    const ped = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.9, 0.4, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff })
+    );
+    ped.position.y = 0.2;
+    pGroup.add(ped);
+    pGroup.userData = { type: `lesson`, lessonId: lesson.id, label: lesson.title };
+    worldScene.add(pGroup);
+    interactiveObjects.push(pGroup);
+  });
+
+  // 3 Treasure Chests
+  const chestCoords = [[-3, 7], [4, 8], [0, 2]];
+  chestCoords.forEach((c, idx) => {
+    const chest = new THREE.Group();
+    chest.position.set(c[0], 0, c[1]);
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 1.0, 1.0),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.5, roughness: 0.3 })
+    );
+    box.position.y = 0.5;
+    chest.add(box);
+    const band = new THREE.Mesh(
+      new THREE.BoxGeometry(1.46, 0.22, 1.06),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0x713f12 })
+    );
+    band.position.y = 0.85;
+    chest.add(band);
+    chest.userData = { type: `treasure`, chestIdx: idx };
+    worldScene.add(chest);
+    interactiveObjects.push(chest);
+  });
+
+  // Cartoon Robot Guide "Bito"
+  robotGroup = new THREE.Group();
+  robotGroup.position.set(-2.5, 1.8, 5);
+  const rBody = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.65, 0.8, 8, 16),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
+  );
+  robotGroup.add(rBody);
+  const rHead = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 0.8, 0.85),
+    new THREE.MeshStandardMaterial({ color: 0x0096cc, roughness: 0.2 })
+  );
+  rHead.position.y = 1.1;
+  robotGroup.add(rHead);
+  const rEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.13), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15 }));
+  rEyeL.position.set(-0.24, 1.12, 0.44);
+  const rEyeR = rEyeL.clone();
+  rEyeR.position.x = 0.24;
+  robotGroup.add(rEyeL, rEyeR);
+  const rAnt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5), new THREE.MeshStandardMaterial({ color: 0xc2207f }));
+  rAnt.position.y = 1.7;
+  robotGroup.add(rAnt);
+  worldScene.add(robotGroup);
+
+  // Cartoon Student Hero Avatar
+  playerGroup = new THREE.Group();
+  playerGroup.position.set(2.5, 0, 5);
+  const pTorso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.65, 1.2, 12),
+    new THREE.MeshStandardMaterial({ color: 0xc2207f })
+  );
+  pTorso.position.y = 0.8;
+  const pHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.48, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xfde68a })
+  );
+  pHead.position.y = 1.8;
+  playerGroup.add(pTorso, pHead);
+  worldScene.add(playerGroup);
+
+  // Pointer Interaction
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  canvas.addEventListener(`pointerdown`, e => {
+    isDraggingWorld = true;
+    dragDist = 0;
+    prevPointer = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener(`pointermove`, e => {
+    if (!isDraggingWorld) return;
+    const dx = e.clientX - prevPointer.x;
+    const dy = e.clientY - prevPointer.y;
+    dragDist += Math.hypot(dx, dy);
+    orbitAngle -= dx * 0.007;
+    orbitHeight = Math.max(5, Math.min(24, orbitHeight + dy * 0.06));
+    prevPointer = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener(`pointerup`, e => {
+    if (!isDraggingWorld) return;
+    isDraggingWorld = false;
+    if (dragDist < 8) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, worldCamera);
+      const hits = raycaster.intersectObjects(interactiveObjects, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData?.type) obj = obj.parent;
+        if (obj && obj.userData) handleWorldObjectClick(obj.userData);
+      }
+    }
+  });
+  canvas.addEventListener(`wheel`, e => {
+    e.preventDefault();
+    orbitRadius = Math.max(12, Math.min(38, orbitRadius + e.deltaY * 0.02));
+  }, { passive: false });
+
+  function animateWorld(t) {
+    worldAnimId = requestAnimationFrame(animateWorld);
+    const sec = t * 0.001;
+    if (robotGroup) {
+      robotGroup.position.y = 1.8 + Math.sin(sec * 2.5) * 0.25;
+      robotGroup.rotation.y = Math.sin(sec * 1.2) * 0.35;
+    }
+    if (playerGroup) {
+      playerGroup.rotation.y = sec * 0.5;
+    }
+    interactiveObjects.forEach((o, i) => {
+      if (o.userData?.type === `lesson` && o.children[0]) {
+        o.children[0].rotation.y = sec + i * 0.4;
+      }
+      if (o.userData?.type === `treasure`) {
+        o.rotation.y = Math.sin(sec + i) * 0.25;
+      }
+    });
+    const desiredX = cameraLookAt.x + Math.sin(orbitAngle) * orbitRadius;
+    const desiredZ = cameraLookAt.z + Math.cos(orbitAngle) * orbitRadius;
+    worldCamera.position.x += (desiredX - worldCamera.position.x) * 0.08;
+    worldCamera.position.y += (orbitHeight - worldCamera.position.y) * 0.08;
+    worldCamera.position.z += (desiredZ - worldCamera.position.z) * 0.08;
+    worldCamera.lookAt(cameraLookAt.x, cameraLookAt.y, cameraLookAt.z);
+    worldRenderer.render(worldScene, worldCamera);
+  }
+  cancelAnimationFrame(worldAnimId);
+  animateWorld(0);
+}
+
+function resizeWorldCanvas() {
+  const canvas = document.getElementById(`world-canvas`);
+  if (!canvas || !worldRenderer || !worldCamera) return;
+  const stage = canvas.parentElement;
+  if (!stage) return;
+  const w = stage.clientWidth || 700;
+  const h = stage.clientHeight || 500;
+  worldCamera.aspect = w / h;
+  worldCamera.updateProjectionMatrix();
+  worldRenderer.setSize(w, h);
+}
+
+function focusCameraZone(zone) {
+  playSfx(`click`);
+  const badge = document.getElementById(`world-zone-badge`);
+  const msg = document.getElementById(`robot-msg`);
+  if (zone === `unit1`) {
+    cameraLookAt = { x: -10, y: 3, z: -2 };
+    orbitRadius = 18;
+    orbitAngle = -0.3;
+    if (badge) badge.textContent = `المنطقة: برج الوحدة الأولى`;
+    if (msg) msg.textContent = `هنا برج الوحدة الأولى: الشبكات، الواقع الافتراضي، التكنولوجيا المساعدة، والويب!`;
+  } else if (zone === `unit2`) {
+    cameraLookAt = { x: 10, y: 3, z: -2 };
+    orbitRadius = 18;
+    orbitAngle = 0.3;
+    if (badge) badge.textContent = `المنطقة: قلعة الوحدة الثانية`;
+    if (msg) msg.textContent = `هنا قلعة الأمان الرقمي: الألعاب الآمنة، الأمن السيبراني، التداول، والسحابة!`;
+  } else if (zone === `games`) {
+    cameraLookAt = { x: 0, y: 2, z: -13 };
+    orbitRadius = 15;
+    orbitAngle = 0;
+    if (badge) badge.textContent = `المنطقة: جزيرة الألعاب التعليمية`;
+    if (msg) msg.textContent = `جزيرة الألعاب تضم 30 لعبة ممتعة! اضغط على الكأس أو زر مركز الألعاب للدخول.`;
+  } else {
+    cameraLookAt = { x: 0, y: 2, z: 0 };
+    orbitRadius = 26;
+    orbitAngle = 0.25;
+    orbitHeight = 14;
+    if (badge) badge.textContent = `المنطقة: الساحة المركزية`;
+    if (msg) msg.textContent = `اسحب لتدوير المدينة، واضغط على أي بوابة درس أو صندوق كنز!`;
+  }
+}
+
+function handleWorldObjectClick(data) {
+  const msg = document.getElementById(`robot-msg`);
+  if (data.type === `lesson`) {
+    if (msg) msg.textContent = `تم فتح بوابة: ` + data.label;
+    appState.currentLessonId = data.lessonId;
+    switchView(`lessons`);
+  } else if (data.type === `unit`) {
+    focusCameraZone(data.unit === 1 ? `unit1` : `unit2`);
+  } else if (data.type === `games`) {
+    switchView(`games`);
+  } else if (data.type === `treasure`) {
+    openRandomTreasure(data.chestIdx);
+  }
+}
+
+function renderWorldPortalsList() {
+  const host = document.getElementById(`world-portal-list`);
+  if (!host) return;
+  host.innerHTML = LESSONS.map(l => {
+    const pct = getLessonPct(l.id);
+    return `<button type="button" class="btn portal-btn" onclick="openLessonFromWorld(${l.id})">
+      <span>و${l.unit} · د${l.num}: ${l.title}</span>
+      <span class="badge ${pct === 100 ? 'success' : ''}">${pct}%</span>
+    </button>`;
+  }).join(``);
+}
+
+function openLessonFromWorld(id) {
+  appState.currentLessonId = id;
+  switchView(`lessons`);
+}
+
+// Treasure Chest Mini-Trivia
+function openRandomTreasure(chestIdx) {
+  playSfx(`click`);
+  const box = document.getElementById(`treasure-modal-inline`);
+  const qEl = document.getElementById(`treasure-question`);
+  const oEl = document.getElementById(`treasure-options`);
+  const fEl = document.getElementById(`treasure-feedback`);
+  if (!box || !qEl || !oEl || !fEl) return;
+  const lesson = LESSONS[Math.floor(Math.random() * LESSONS.length)];
+  const item = lesson.quiz[Math.floor(Math.random() * lesson.quiz.length)];
+  const shuffled = shuffleOptions(item.opts, item.ans);
+
+  box.style.display = `grid`;
+  fEl.innerHTML = ``;
+  qEl.textContent = `تحدي الكنز (${lesson.title}): ` + item.q;
+  oEl.innerHTML = shuffled.opts.map((opt, idx) =>
+    `<button type="button" class="btn option-btn" onclick="checkTreasureAns(this, ${idx}, ${shuffled.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(opt)}</button>`
+  ).join(``);
+}
+
+function checkTreasureAns(btn, chosen, correct, exp) {
+  const btns = document.querySelectorAll(`#treasure-options button`);
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add(`correct`);
+    else if (i === chosen) b.classList.add(`wrong`);
+  });
+  const fEl = document.getElementById(`treasure-feedback`);
+  if (chosen === correct) {
+    playSfx(`win`);
+    addReward(3, 40);
+    if (fEl) fEl.innerHTML = `<div class="feedback-banner ok">أحسنت! ربحت 3 نجوم و40 نقطة! ${escapeHtml(exp)}</div>`;
+  } else {
+    playSfx(`bad`);
+    if (fEl) fEl.innerHTML = `<div class="feedback-banner bad">حاول في الصندوق القادم! التفسير: ${escapeHtml(exp)}</div>`;
+  }
+}
+
+function closeTreasureInline() {
+  const box = document.getElementById(`treasure-modal-inline`);
+  if (box) box.style.display = `none`;
+}
+
+// Mini 3D Preview per Lesson
+let lesson3DAnimId = null;
+function initLesson3DModel(modelType) {
+  const canvas = document.getElementById(`lesson-canvas`);
+  if (!canvas || typeof THREE === `undefined`) return;
+  cancelAnimationFrame(lesson3DAnimId);
+  const w = canvas.parentElement ? canvas.parentElement.clientWidth : 340;
+  const h = canvas.parentElement ? canvas.parentElement.clientHeight : 250;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1b102d);
+  const cam = new THREE.PerspectiveCamera(45, w / Math.max(h, 1), 0.1, 100);
+  cam.position.set(0, 2.2, 6);
+  const ren = new THREE.WebGLRenderer({ canvas, antialias: true });
+  ren.setSize(w, h);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const dl = new THREE.DirectionalLight(0xf080c0, 1.3);
+  dl.position.set(4, 6, 4);
+  scene.add(dl);
+
+  const root = new THREE.Group();
+  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xc2207f, roughness: 0.3 });
+  const skyMat = new THREE.MeshStandardMaterial({ color: 0x0096cc, roughness: 0.3 });
+  const grapeMat = new THREE.MeshStandardMaterial({ color: 0x7c52aa, roughness: 0.3 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.3 });
+
+  if (modelType === `network` || modelType === `search`) {
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), pinkMat);
+    root.add(core);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const sat = new THREE.Mesh(new THREE.SphereGeometry(0.32), skyMat);
+      sat.position.set(Math.cos(a) * 1.9, Math.sin(a * 2) * 0.4, Math.sin(a) * 1.9);
+      root.add(sat);
+    }
+  } else if (modelType === `vr` || modelType === `gaming`) {
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 1.1), skyMat);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.14, 10, 24), pinkMat);
+    strap.rotation.x = Math.PI / 2;
+    root.add(visor, strap);
+  } else if (modelType === `security` || modelType === `shield`) {
+    const lockBody = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 0.7), grapeMat);
+    lockBody.position.y = -0.3;
+    const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.14, 10, 24, Math.PI), goldMat);
+    shackle.position.y = 0.5;
+    root.add(lockBody, shackle);
+  } else if (modelType === `cloud` || modelType === `drive`) {
+    [[-0.8, 0, 0.7], [0, 0.35, 0.95], [0.85, 0, 0.75]].forEach(p => {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(p[2], 16, 16), skyMat);
+      puff.position.set(p[0], p[1], 0);
+      root.add(puff);
+    });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 1.0), pinkMat);
+    base.position.y = -0.3;
+    root.add(base);
+  } else if (modelType === `stocks`) {
+    [0.8, 1.4, 1.1, 2.0].forEach((bh, i) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.45, bh, 0.45), i === 3 ? goldMat : skyMat);
+      bar.position.set(-1.0 + i * 0.65, bh / 2 - 0.9, 0);
+      root.add(bar);
+    });
+  } else {
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), pinkMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 12, 30), skyMat);
+    root.add(cube, ring);
+  }
+  scene.add(root);
+
+  let drag = false, px = 0;
+  canvas.onpointerdown = e => { drag = true; px = e.clientX; };
+  canvas.onpointermove = e => { if (drag) { root.rotation.y += (e.clientX - px) * 0.015; px = e.clientX; } };
+  canvas.onpointerup = () => { drag = false; };
+
+  function loop() {
+    lesson3DAnimId = requestAnimationFrame(loop);
+    if (!drag) root.rotation.y += 0.012;
+    cam.lookAt(0, 0, 0);
+    ren.render(scene, cam);
+  }
+  loop();
+}
+
+// ==================== 5. LESSONS & MIND MAPS ====================
+function populateLessonSelect() {
+  const sel = document.getElementById(`lesson-select`);
+  if (!sel) return;
+  sel.innerHTML = LESSONS.map(l =>
+    `<option value="${l.id}">الوحدة ${l.unit} — الدرس ${l.num}: ${l.title}</option>`
+  ).join(``);
+  sel.value = String(appState.currentLessonId);
+}
+
+function selectLesson(id) {
+  appState.currentLessonId = id;
+  saveState();
+  renderLesson(id);
+}
+
+function goToNextLesson() {
+  const next = (appState.currentLessonId + 1) % LESSONS.length;
+  appState.currentLessonId = next;
+  const sel = document.getElementById(`lesson-select`);
+  if (sel) sel.value = String(next);
+  renderLesson(next);
+  playSfx(`click`);
+  saveState();
+}
+
+function renderLesson(id) {
+  const l = LESSONS[id] || LESSONS[0];
+  const sel = document.getElementById(`lesson-select`);
+  if (sel) sel.value = String(l.id);
+  updateLessonPctUI(l.id);
+
+  // Initialize branch expansion state
+  mindMapExpanded = {};
+  l.mindMap.branches.forEach((_, i) => { mindMapExpanded[i] = true; });
+  activeMindMapNode = { label: l.mindMap.center, info: l.summary.slice(0, 140) + `…` };
+
+  const host = document.getElementById(`lesson-content-host`);
+  if (!host) return;
+
+  const isRead = appState.lessonProgress[l.id]?.read;
+  host.innerHTML = `
+    <div class="card lesson-hero">
+      <div>
+        <span class="badge">${l.unitTitle} · الدرس ${l.num}</span>
+        <h2 style="margin: var(--space-sm) 0; font-size: var(--display-size);">${l.title}</h2>
+        <div class="character-intro">
+          <svg class="avatar-bob" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#f080c0"/>
+            <rect x="18" y="20" width="28" height="22" rx="8" fill="#ffffff"/>
+            <circle cx="27" cy="30" r="3.5" fill="#2e1a28"/>
+            <circle cx="37" cy="30" r="3.5" fill="#2e1a28"/>
+            <path d="M25 37 Q32 42 39 37" stroke="#c2207f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <strong>${l.heroHost}:</strong>
+            <p style="margin:4px 0 0;">${l.intro}</p>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-md);">
+          <h3 style="margin:0 0 var(--space-xs);">أهداف التعلم</h3>
+          <ul style="margin:0; padding-right:1.2rem;">
+            ${l.objectives.map(o => `<li>${o}</li>`).join(``)}
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="lesson-3d-box">
+          <canvas id="lesson-canvas" aria-label="مجسم ثلاثي الأبعاد للدرس"></canvas>
+        </div>
+        <p style="text-align:center; font-size:0.85rem; color:var(--on-surface-variant); margin:6px 0 0;">اسحب المجسم ثلاثي الأبعاد لتدويره 360°</p>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card sky-shadow">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+          <h3 style="margin:0;">ملخص الدرس الشامل</h3>
+          <button type="button" class="btn btn-sm ${isRead ? 'btn-sky' : 'btn-primary'}" onclick="markLessonPart(${l.id}, 'read')">
+            ${isRead ? 'تمت قراءة الملخص ✓' : 'تأكيد إتمام القراءة (+25%)'}
+          </button>
+        </div>
+        <p style="margin-top:var(--space-md);">${escapeHtml(l.summary)}</p>
+        <h4 style="margin:var(--space-md) 0 var(--space-xs);">أمثلة من الحياة اليومية</h4>
+        <ul style="margin:0; padding-right:1.2rem; display:grid; gap:6px;">
+          ${l.examples.map(ex => `<li>${escapeHtml(ex.text)} ${ex.enriched ? '<span class="badge enrichment">مثال إثرائي</span>' : '<span class="badge">من المنهج</span>'}</li>`).join(``)}
+        </ul>
+      </div>
+
+      <div class="card grape-shadow">
+        <h3 style="margin-top:0;">أهم المفاهيم والمصطلحات</h3>
+        <div style="display:grid; gap:var(--space-sm);">
+          ${l.terms.map(t => `
+            <div style="background:var(--surface-container); padding:var(--space-md); border-radius:var(--rounded);">
+              <strong style="color:var(--primary);">${escapeHtml(t.term)}</strong>
+              <p style="margin:4px 0 0; font-size:0.92rem;">${escapeHtml(t.def)}</p>
+            </div>
+          `).join(``)}
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Mind Map -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+        <div>
+          <h3 style="margin:0;">الخريطة الذهنية التفاعلية</h3>
+          <p style="margin:2px 0 0; font-size:0.88rem; color:var(--on-surface-variant);">اضغط على المحاور لفتح أو غلق الفروع، واضغط على أي مفهوم لقراءة شرحه.</p>
+        </div>
+        <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllMindMapBranches(${l.id})">فتح/طي الفروع</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleMindMapFullscreen()">توسيع العرض</button>
+          <button type="button" class="btn btn-sky btn-sm" onclick="exportMindMapPng(${l.id})">تصدير كصورة PNG</button>
+        </div>
+      </div>
+      <div class="mindmap-wrap">
+        <div class="mindmap-stage ${mindMapFull ? 'fullscreen-mode' : ''}" id="mindmap-stage"></div>
+        <div class="mindmap-info-box" id="mindmap-info">
+          <strong style="color:var(--primary);" id="mm-node-title">${activeMindMapNode.label}</strong>
+          <p style="margin:4px 0 0;" id="mm-node-desc">${activeMindMapNode.info}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Activity + Lesson Game Launch + Lesson Quiz -->
+    <div class="card-grid">
+      <div class="card sky-shadow">
+        <h3 style="margin-top:0;">نشاط استكشافي تفاعلي</h3>
+        <div id="lesson-activity-host"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-xs);">
+          <h3 style="margin:0;">اختبار الدرس السريع</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="launchLessonDedicatedGame(${l.id})">العب لعبة الدرس!</button>
+        </div>
+        <div id="lesson-quiz-host" style="margin-top:var(--space-md);"></div>
+      </div>
+    </div>
+  `;
+
+  initLesson3DModel(l.modelType);
+  renderMindMapSVG(l);
+  renderLessonActivity(l);
+  renderLessonQuiz(l);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function renderMindMapSVG(l) {
+  const stage = document.getElementById(`mindmap-stage`);
+  if (!stage) return;
+  const W = 760, H = mindMapFull ? 480 : 360;
+  const cx = W / 2, cy = H / 2;
+  const branches = l.mindMap.branches;
+  const angles = [-Math.PI * 0.78, 0, Math.PI * 0.78];
+
+  let paths = ``;
+  let nodes = ``;
+
+  branches.forEach((br, bIdx) => {
+    const ang = angles[bIdx] !== undefined ? angles[bIdx] : (bIdx * 2.1);
+    const bx = cx + Math.cos(ang) * 175;
+    const by = cy + Math.sin(ang) * 110;
+    const isOpen = !!mindMapExpanded[bIdx];
+
+    paths += `<path d="M ${cx} ${cy} Q ${(cx+bx)/2} ${cy} ${bx} ${by}" stroke="${br.color}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+
+    if (isOpen) {
+      br.children.forEach((ch, cIdx) => {
+        const subAng = ang + (cIdx === 0 ? -0.45 : 0.45);
+        const sx = bx + Math.cos(subAng) * 135;
+        const sy = by + Math.sin(subAng) * 75;
+        paths += `<path d="M ${bx} ${by} Q ${(bx+sx)/2} ${by} ${sx} ${sy}" stroke="${br.color}" stroke-width="3" stroke-dasharray="6 4" fill="none"/>`;
+        nodes += `
+          <g style="cursor:pointer" onclick="selectMindMapNode(${l.id}, ${bIdx}, ${cIdx})">
+            <rect x="${sx - 68}" y="${sy - 20}" width="136" height="40" rx="20" fill="#ffffff" stroke="${br.color}" stroke-width="2.5"/>
+            <text x="${sx}" y="${sy + 5}" text-anchor="middle" fill="#2e1a28" font-family="Cairo, sans-serif" font-size="13" font-weight="700">${escapeHtml(ch.label)}</text>
+          </g>`;
+      });
+    }
+
+    nodes += `
+      <g style="cursor:pointer" onclick="toggleMindMapBranch(${l.id}, ${bIdx})">
+        <rect x="${bx - 76}" y="${by - 22}" width="152" height="44" rx="22" fill="${br.color}"/>
+        <text x="${bx}" y="${by + 5}" text-anchor="middle" fill="#ffffff" font-family="Cairo, sans-serif" font-size="14" font-weight="800">${br.title} ${isOpen ? '−' : '+'}</text>
+      </g>`;
+  });
+
+  // Center node
+  nodes += `
+    <g style="cursor:pointer" onclick="selectMindMapCenter(${l.id})">
+      <rect x="${cx - 95}" y="${cy - 28}" width="190" height="56" rx="28" fill="#2e1a28"/>
+      <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-family="Cairo, sans-serif" font-size="15" font-weight="900">${l.mindMap.center}</text>
+    </g>`;
+
+  stage.innerHTML = `<svg id="mindmap-svg-el" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; height:100%; min-height:${H}px;">
+    <rect width="${W}" height="${H}" fill="#ffffff"/>
+    ${paths}
+    ${nodes}
+  </svg>`;
+}
+
+function toggleMindMapBranch(lessonId, bIdx) {
+  mindMapExpanded[bIdx] = !mindMapExpanded[bIdx];
+  const l = LESSONS[lessonId];
+  const br = l.mindMap.branches[bIdx];
+  activeMindMapNode = { label: br.title, info: `يضم هذا المحور: ` + br.children.map(c => c.label).join(`، `) };
+  updateMindMapInfo();
+  renderMindMapSVG(l);
+  markLessonPart(lessonId, `mindmap`);
+  playSfx(`click`);
+}
+
+function toggleAllMindMapBranches(lessonId) {
+  const l = LESSONS[lessonId];
+  const anyClosed = l.mindMap.branches.some((_, i) => !mindMapExpanded[i]);
+  l.mindMap.branches.forEach((_, i) => { mindMapExpanded[i] = anyClosed; });
+  renderMindMapSVG(l);
+  playSfx(`click`);
+}
+
+function selectMindMapNode(lessonId, bIdx, cIdx) {
+  const l = LESSONS[lessonId];
+  const ch = l.mindMap.branches[bIdx].children[cIdx];
+  activeMindMapNode = { label: ch.label, info: ch.info };
+  updateMindMapInfo();
+  markLessonPart(lessonId, `mindmap`);
+  playSfx(`ok`);
+}
+
+function selectMindMapCenter(lessonId) {
+  const l = LESSONS[lessonId];
+  activeMindMapNode = { label: l.mindMap.center, info: l.summary };
+  updateMindMapInfo();
+  playSfx(`click`);
+}
+
+function updateMindMapInfo() {
+  const t = document.getElementById(`mm-node-title`);
+  const d = document.getElementById(`mm-node-desc`);
+  if (t && activeMindMapNode) t.textContent = activeMindMapNode.label;
+  if (d && activeMindMapNode) d.textContent = activeMindMapNode.info;
+}
+
+function toggleMindMapFullscreen() {
+  mindMapFull = !mindMapFull;
+  renderMindMapSVG(LESSONS[appState.currentLessonId]);
+}
+
+function exportMindMapPng(lessonId) {
+  const svg = document.getElementById(`mindmap-svg-el`);
+  if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  const svgBlob = new Blob([xml], { type: `image/svg+xml;charset=utf-8` });
+  const url = URL.createObjectURL(svgBlob);
+  img.onload = () => {
+    const canvas = document.createElement(`canvas`);
+    canvas.width = 1200;
+    canvas.height = 600;
+    const ctx = canvas.getContext(`2d`);
+    ctx.fillStyle = `#ffffff`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    const pngBase64 = canvas.toDataURL(`image/png`).split(`,`)[1];
+    if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+      window.notebookAppApi.triggerFileDownload({
+        content: pngBase64,
+        contentType: `image/png`,
+        encoding: `base64`,
+        filename: `mindmap-lesson-${lessonId + 1}.png`
+      });
+    }
+    playSfx(`win`);
+  };
+  img.src = url;
+}
+
+// ==================== 6. LESSON ACTIVITIES & QUIZZES ====================
+function renderLessonActivity(l) {
+  const host = document.getElementById(`lesson-activity-host`);
+  if (!host) return;
+
+  if (l.activityType === `htmlSandbox`) {
+    host.innerHTML = `
+      <p style="margin-top:0;">جرّب تعديل كود HTML وشاهد النتيجة فوراً!</p>
+      <label for="html-edit-title" class="field-label">نص العنوان &lt;h1&gt;</label>
+      <input id="html-edit-title" class="pill-input" style="width:100%; margin-bottom:8px;" value="مدرستي الرقمية" oninput="updateHtmlPreview(${l.id})">
+      <label for="html-edit-para" class="field-label">نص الفقرة &lt;p&gt;</label>
+      <input id="html-edit-para" class="pill-input" style="width:100%; margin-bottom:10px;" value="أتعلم تصميم الويب بلغة HTML!" oninput="updateHtmlPreview(${l.id})">
+      <div id="html-live-preview" style="background:var(--surface-container); padding:var(--space-md); border-radius:var(--rounded);">
+        <h2 style="margin:0; color:var(--primary);">مدرستي الرقمية</h2>
+        <p style="margin:4px 0 0;">أتعلم تصميم الويب بلغة HTML!</p>
+      </div>
+    `;
+  } else if (l.activityType === `passwordLab`) {
+    host.innerHTML = `
+      <p style="margin-top:0;">اختبر قوة كلمة المرور الخاصة بك (لا تكتب كلمة مرورك الحقيقية):</p>
+      <label for="pw-test-input" class="field-label">أدخل كلمة مرور تجريبية</label>
+      <input id="pw-test-input" class="pill-input" style="width:100%;" placeholder="مثال: T3ch#Hero26" oninput="evalPasswordLab(this.value, ${l.id})">
+      <div id="pw-lab-result" style="margin-top:10px; font-weight:700;"></div>
+    `;
+  } else {
+    // Interactive simulation cards tailored per lesson
+    const scenarios = {
+      networkBuilder: { prompt: `رتّب مسار الإشارة من مزود الخدمة إلى حاسوبك:`, steps: [`مزود خدمة الإنترنت (ISP)`, `المودم (Modem)`, `المحول (Switch)`, `جهاز الكمبيوتر`] },
+      techClassifier: { prompt: `طابق التقنية بتطبيقها:`, steps: [`VR: زيارة متحف ثلاثي الأبعاد`, `AR: عرض مجسم على الكاميرا`, `AI: التعرف الذكي على الصور`] },
+      assistiveMatcher: { prompt: `اضغط لتفعيل المساعد الذكي الصحيح:`, steps: [`ضعيف البصر ← قارئ الشاشة`, `الأصم ← القفازات الذكية`, `ضعيف السمع ← السماعة الذكية`] },
+      searchLab: { prompt: `اختر أداة البحث الأنسب لموضوع علمي موثوق:`, steps: [`تحديد الكلمة المفتاحية`, `فتح بنك المعرفة المصري EKB`, `التحقق من المرجع والمؤلف`] },
+      osSelector: { prompt: `استكشف طبقات تشغيل الجهاز بالضغط عليها:`, steps: [`المستخدم يضغط الأيقونة`, `نظام التشغيل يدير الذاكرة`, `المعالج ينفذ التطبيق`] },
+      safetyAudit: { prompt: `راجع خطوات اللعب الآمن لتفعيل الدرع:`, steps: [`استخدام اسم مستعار`, `رفض الدردشة مع غرباء`, `أخذ استراحة كل 30 دقيقة`] },
+      phishingSpotter: { prompt: `اكتشف العلامات التحذيرية للرسالة المزيفة:`, steps: [`رابط غريب غير رسمي`, `طلب عاجل لكلمة المرور`, `أخطاء إملائية ووعود بجوائز`] },
+      stockSim: { prompt: `محاكاة استثمار آمن في البورصة:`, steps: [`التحقق من ترخيص المنصة`, `دراسة أداء الشركة والأسهم`, `الاستشارة مع وسيط مرخص`] },
+      cloudPlanner: { prompt: `خطوات حفظ مشروعك في السحابة بأمان:`, steps: [`تسجيل الدخول بكلمة مرور + MFA`, `إنشاء مجلد مشفر للمادة`, `حفظ نسخة احتياطية سحابية`] },
+      driveShareLab: { prompt: `اضبط صلاحية المشاركة الصحيحة لملف واجب نهائي:`, steps: [`رفع الملف Upload`, `اختيار مشاركة بالرابط`, `تعيين الصلاحية: للعرض فقط View`] }
+    };
+    const sc = scenarios[l.activityType] || scenarios.networkBuilder;
+    host.innerHTML = `
+      <p style="margin-top:0; font-weight:700;">${sc.prompt}</p>
+      <div style="display:grid; gap:8px;">
+        ${sc.steps.map((st, idx) => `
+          <button type="button" class="btn option-btn" onclick="activateStepChip(this, ${l.id})">
+            <span>${idx + 1}. ${st}</span>
+          </button>
+        `).join(``)}
+      </div>
+      <div id="activity-done-msg" style="margin-top:8px;"></div>
+    `;
+  }
+}
+
+function updateHtmlPreview(lessonId) {
+  const t = document.getElementById(`html-edit-title`)?.value || ``;
+  const p = document.getElementById(`html-edit-para`)?.value || ``;
+  const prev = document.getElementById(`html-live-preview`);
+  if (prev) {
+    prev.innerHTML = `<h2 style="margin:0; color:var(--primary);">${escapeHtml(t)}</h2><p style="margin:4px 0 0;">${escapeHtml(p)}</p>`;
+  }
+  markLessonPart(lessonId, `activity`);
+}
+
+function evalPasswordLab(val, lessonId) {
+  const res = document.getElementById(`pw-lab-result`);
+  if (!res) return;
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const labels = [`ضعيفة جداً`, `ضعيفة`, `متوسطة`, `قوية`, `فائقة القوة! ✓`];
+  res.innerHTML = `<div class="feedback-banner ${score >= 3 ? 'ok' : 'bad'}">تقييم القوة: ${labels[score]} (الطول + حروف كبيرة/صغيرة + أرقام + رموز)</div>`;
+  if (score >= 3) {
+    markLessonPart(lessonId, `activity`);
+    playSfx(`ok`);
+  }
+}
+
+function activateStepChip(btn, lessonId) {
+  btn.classList.add(`correct`);
+  playSfx(`ok`);
+  const parent = btn.parentElement;
+  if (parent && parent.querySelectorAll(`.correct`).length === parent.querySelectorAll(`button`).length) {
+    markLessonPart(lessonId, `activity`);
+    const msg = document.getElementById(`activity-done-msg`);
+    if (msg) msg.innerHTML = `<div class="feedback-banner ok">ممتاز! أكملت النشاط الاستكشافي بنجاح (+25%).</div>`;
+  }
+}
+
+function renderLessonQuiz(l) {
+  const host = document.getElementById(`lesson-quiz-host`);
+  if (!host) return;
+  let html = `<div style="display:grid; gap:var(--space-md);">`;
+  l.quiz.forEach((qObj, qIdx) => {
+    const sh = shuffleOptions(qObj.opts, qObj.ans);
+    html += `
+      <div style="background:var(--surface-container); padding:var(--space-md); border-radius:var(--rounded);" id="lq-box-${qIdx}">
+        <p style="margin:0 0 8px; font-weight:700;">${qIdx + 1}. ${escapeHtml(qObj.q)}</p>
+        <div class="quiz-options">
+          ${sh.opts.map((o, oIdx) => `
+            <button type="button" class="btn option-btn btn-sm" onclick="answerLessonQuiz(${l.id}, ${qIdx}, ${oIdx}, ${sh.ans}, '${escapeForAttr(qObj.exp)}', this)">${escapeHtml(o)}</button>
+          `).join(``)}
+        </div>
+        <div id="lq-fb-${qIdx}" style="margin-top:6px;"></div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  host.innerHTML = html;
+}
+
+function answerLessonQuiz(lessonId, qIdx, chosen, correct, exp, btn) {
+  const box = document.getElementById(`lq-box-${qIdx}`);
+  if (!box) return;
+  const btns = box.querySelectorAll(`button`);
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add(`correct`);
+    else if (i === chosen) b.classList.add(`wrong`);
+  });
+  const fb = document.getElementById(`lq-fb-${qIdx}`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    addReward(1, 15);
+    if (fb) fb.innerHTML = `<div class="feedback-banner ok">إجابة صحيحة! ${escapeHtml(exp)}</div>`;
+  } else {
+    playSfx(`bad`);
+    if (fb) fb.innerHTML = `<div class="feedback-banner bad">إجابة غير دقيقة. ${escapeHtml(exp)}</div>`;
+  }
+  const groups = [...document.querySelectorAll(`#lesson-quiz-host .quiz-options`)];
+  const allAnswered = groups.length > 0 && groups.every(g => g.querySelector(`button:disabled`));
+  if (allAnswered) markLessonPart(lessonId, `quiz`);
+}
+
+function launchLessonDedicatedGame(lessonId) {
+  switchView(`games`);
+  startGame(23, lessonId);
+}
+
+// ==================== 7. GAME CENTER (30 DISTINCT GAMES) ====================
+const GAMES_CATALOG = [
+  { id: 0, cat: `contest`, name: `1. من سيربح المليون`, desc: `سلم جوائز متصاعد مع وسائل مساعدة ذكية.` },
+  { id: 1, cat: `contest`, name: `2. السلم والثعبان`, desc: `ارمِ النرد وتقدم عبر اللوحة بالإجابات الصحيحة.` },
+  { id: 2, cat: `contest`, name: `3. عجلة الحظ`, desc: `أدر العجلة واكسب مضاعفات النقاط على الأسئلة.` },
+  { id: 3, cat: `contest`, name: `4. تحدي السرعة`, desc: `أجب بسرعة قبل انتهاء العداد لمضاعفة النقاط.` },
+  { id: 4, cat: `contest`, name: `5. من صاحب الإجابة الصحيحة؟`, desc: `ثلاث شخصيات تتناقش — اكتشف صاحب المعلومة الصحيحة.` },
+  { id: 5, cat: `contest`, name: `6. تحدي الدقيقة الواحدة`, desc: `حقق أعلى رصيد خلال 60 ثانية متواصلة.` },
+  { id: 6, cat: `contest`, name: `7. المسابقة النهائية بين فريقين`, desc: `تحدي ثنائي بين الفريق الأحمر والأزرق.` },
+
+  { id: 7, cat: `memory`, name: `8. لعبة الذاكرة`, desc: `اقلب البطاقات وطابق كل مصطلح بتعريفه أو رمزه.` },
+  { id: 8, cat: `memory`, name: `9. اكتشف الاختلافات`, desc: `قارن بين مشهدين رقميين واضغط على الاختلافات الأربعة.` },
+  { id: 9, cat: `memory`, name: `10. اكتشف الخطأ العلمي`, desc: `اقرأ الفقرة وحدد العبارة العلمية غير الصحيحة.` },
+  { id: 10, cat: `memory`, name: `11. غرفة الهروب`, desc: `فك رموز الأبواب الثلاثة الرقمية للخروج من المختبر.` },
+  { id: 11, cat: `memory`, name: `12. البحث عن الكنز`, desc: `احفر في الخريطة وجاوب الألغاز لاكتشاف الكنوز المدفونة.` },
+  { id: 12, cat: `memory`, name: `13. حل الألغاز`, desc: `ألغاز منطقية مشوقة حول مفاهيم المنهج.` },
+  { id: 13, cat: `memory`, name: `14. من أنا؟`, desc: `تلميحات متدرجة — خمن المصطلح من أقل عدد تلميحات!` },
+  { id: 14, cat: `memory`, name: `15. الكلمات المتقاطعة`, desc: `أكمل شبكة الكلمات التقنية المتقاطعة أفقياً ورأسياً.` },
+  { id: 15, cat: `memory`, name: `16. البحث عن الكلمات`, desc: `ابحث عن مصطلحات التكنولوجيا المخفية داخل شبكة الحروف.` },
+
+  { id: 16, cat: `match`, name: `17. صِل المصطلح بالتعريف`, desc: `طابق كل مصطلح تكنولوجي بالتعريف المطابق له.` },
+  { id: 17, cat: `match`, name: `18. صِل الصورة بالمفهوم`, desc: `اربط الرسوم التوضيحية بمفاهيمها الصحيحة.` },
+  { id: 18, cat: `match`, name: `19. اسحب وأسقط`, desc: `اسحب البطاقة أو اضغط لنقلها إلى الخانة المناسبة.` },
+  { id: 19, cat: `match`, name: `20. رتّب الخطوات الصحيحة`, desc: `أعد ترتيب الخطوات الرقمية بالترتيب المنطقي السليم.` },
+  { id: 20, cat: `match`, name: `21. صنّف العناصر في المجموعات`, desc: `صنف التقنيات بين الوحدة الأولى والوحدة الثانية.` },
+  { id: 21, cat: `match`, name: `22. أكمل الجملة الناقصة`, desc: `اختر الكلمة المناسبة من بنك الكلمات لإكمال المعنى.` },
+
+  { id: 22, cat: `scenario`, name: `23. صح أم خطأ`, desc: `سلسلة تحديات سريعة للحكم على العبارات الرقمية.` },
+  { id: 23, cat: `scenario`, name: `24. اختر الإجابة الصحيحة`, desc: `بنك أسئلة ذكي متجدد الترتيب مع تفسير فوري.` },
+  { id: 24, cat: `scenario`, name: `25. ماذا ستفعل لو كنت مكانه؟`, desc: `مواقف حياتية تتطلب تصرفاً رقمياً مسؤولاً.` },
+  { id: 25, cat: `scenario`, name: `26. محاكاة المواقف الواقعية`, desc: `محاكاة متسلسلة للتعامل مع التحديات اليومية.` },
+  { id: 26, cat: `scenario`, name: `27. تحدي اتخاذ القرار`, desc: `قرارات سريعة: آمن أم خطر؟ فكر قبل الضغط!` },
+  { id: 27, cat: `scenario`, name: `28. اكتشف الشخصية الغامضة`, desc: `تعرّف على الدور أو الأداة المختبئة خلف التلميحات.` },
+  { id: 28, cat: `scenario`, name: `29. افتح القفل بالإجابة الصحيحة`, desc: `فك الأرقام الأربعة للقفل الإلكتروني عبر حل الأسئلة.` },
+  { id: 29, cat: `scenario`, name: `30. تحدي جمع النجوم والمكافآت`, desc: `اضغط على النجوم الذهبية وأجب أسئلة المكافأة المضاعفة!` }
+];
+
+let gameTimerId = null;
+let gameRuntime = {};
+
+function renderGamesCatalog() {
+  const host = document.getElementById(`games-catalog`);
+  const filter = document.getElementById(`game-cat-filter`)?.value || `all`;
+  if (!host) return;
+  const list = filter === `all` ? GAMES_CATALOG : GAMES_CATALOG.filter(g => g.cat === filter);
+  host.innerHTML = list.map(g => `
+    <button type="button" class="game-tile" onclick="startGame(${g.id})">
+      <span class="badge">${categoryLabel(g.cat)}</span>
+      <strong style="font-size:1.05rem;">${g.name}</strong>
+      <span style="font-size:0.86rem; color:var(--on-surface-variant);">${g.desc}</span>
+      <span style="color:var(--primary); font-weight:800; font-size:0.88rem;">ابدأ اللعب ←</span>
+    </button>
+  `).join(``);
+}
+
+function categoryLabel(c) {
+  if (c === `contest`) return `مسابقات وتحديات`;
+  if (c === `memory`) return `تفكير وذاكرة`;
+  if (c === `match`) return `توصيل وترتيب`;
+  return `تحديات ومواقف`;
+}
+
+function getAllQuestionsPool(lessonFilterId) {
+  const pool = [];
+  const src = typeof lessonFilterId === `number` ? [LESSONS[lessonFilterId]] : LESSONS;
+  src.forEach(l => {
+    l.quiz.forEach(q => pool.push({ ...q, lessonTitle: l.title }));
+  });
+  // Shuffle pool thoroughly
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+
+function shuffleOptions(opts, correctIdx) {
+  const pairs = opts.map((text, idx) => ({ text, isCorrect: idx === correctIdx }));
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  return {
+    opts: pairs.map(p => p.text),
+    ans: pairs.findIndex(p => p.isCorrect)
+  };
+}
+
+function startGame(gameId, lessonFilterId) {
+  clearInterval(gameTimerId);
+  playSfx(`click`);
+  const stage = document.getElementById(`active-game-stage`);
+  if (!stage) return;
+  stage.style.display = `grid`;
+  stage.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+
+  const g = GAMES_CATALOG[gameId] || GAMES_CATALOG[0];
+  const diff = document.getElementById(`game-difficulty`)?.value || `medium`;
+  const pool = getAllQuestionsPool(lessonFilterId);
+
+  gameRuntime = {
+    gameId, g, diff, pool, qIdx: 0, score: 0, streak: 0,
+    teamScores: [0, 0], turn: 0, boardPos: 1, wheelAngle: 0,
+    lockStage: 0, escapeStage: 0, diffsFound: [], treasureGrid: [],
+    selectedLeft: null, matchedCount: 0, starCount: 0, clueStep: 1
+  };
+
+  renderGameFrame();
+}
+
+function closeGameStage() {
+  clearInterval(gameTimerId);
+  const stage = document.getElementById(`active-game-stage`);
+  if (stage) stage.style.display = `none`;
+}
+
+function renderGameFrame() {
+  const stage = document.getElementById(`active-game-stage`);
+  if (!stage) return;
+  const { g, gameId, diff } = gameRuntime;
+  const diffName = diff === `easy` ? `سهل` : diff === `hard` ? `متقدم` : `متوسط`;
+
+  stage.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+      <div>
+        <span class="badge">${categoryLabel(g.cat)} · المستوى: ${diffName}</span>
+        <h3 style="margin:4px 0 0; font-size:var(--headline-size);">${g.name}</h3>
+      </div>
+      <div style="display:flex; align-items:center; gap:var(--space-sm);">
+        <span class="stat-pill highlight" id="game-score-pill">النقاط: ${gameRuntime.score}</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="startGame(${gameId})">محاولة جديدة</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeGameStage()">إغلاق اللعبة</button>
+      </div>
+    </div>
+    <div id="game-body"></div>
+    <div id="game-feedback"></div>
+  `;
+  dispatchGameMechanic();
+}
+
+function dispatchGameMechanic() {
+  const id = gameRuntime.gameId;
+  if (id === 0) renderMillionaire();
+  else if (id === 1) renderSnakesLadders();
+  else if (id === 2) renderWheelGame();
+  else if (id === 3 || id === 5) renderTimedBlitz(id === 5 ? 60 : 12);
+  else if (id === 4) renderWhoIsRight();
+  else if (id === 6) renderTwoTeamsContest();
+  else if (id === 7) renderMemoryMatch();
+  else if (id === 8) renderFindDifferences();
+  else if (id === 9) renderSpotMistake();
+  else if (id === 10) renderEscapeRoom();
+  else if (id === 11) renderTreasureHunt();
+  else if (id === 12 || id === 27) renderRiddleOrMystery(id === 27);
+  else if (id === 13) renderWhoAmI();
+  else if (id === 14) renderCrosswordMini();
+  else if (id === 15) renderWordSearch();
+  else if (id === 16 || id === 17) renderPairMatching(id === 17);
+  else if (id === 18) renderDragDropGame();
+  else if (id === 19) renderStepOrderGame();
+  else if (id === 20) renderGroupClassifyGame();
+  else if (id === 21) renderFillBlankGame();
+  else if (id === 22) renderTrueFalseGame();
+  else if (id === 23) renderMcqQuizGame();
+  else if (id === 24 || id === 25 || id === 26) renderScenarioChallenge(id);
+  else if (id === 28) renderUnlockPadlock();
+  else if (id === 29) renderStarCollectorGame();
+}
+
+// --- Game 1: Millionaire ---
+function renderMillionaire() {
+  const body = document.getElementById(`game-body`);
+  const prizes = [`100`, `500`, `1,000`, `5,000`, `25,000`, `100,000`, `500,000`, `1,000,000`];
+  const lvl = gameRuntime.qIdx;
+  if (lvl >= prizes.length) {
+    playSfx(`win`);
+    addReward(5, 100);
+    body.innerHTML = `<div class="feedback-banner ok">مبروك يا مليونير التكنولوجيا! فزت بالجائزة الكبرى وحصلت على 5 نجوم!</div>`;
+    return;
+  }
+  const item = gameRuntime.pool[lvl % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+      ${prizes.map((p, i) => `<span class="badge ${i === lvl ? '' : 'grape'}">${i === lvl ? '◀ ' : ''}${p}</span>`).join(``)}
+    </div>
+    <p style="font-weight:800; font-size:1.1rem;">${escapeHtml(item.q)}</p>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" class="btn btn-sky btn-sm" onclick="useFiftyFifty(${sh.ans})">حذف إجابتين 50:50</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="askRobotLifeline('${escapeForAttr(item.exp)}')">اسأل الروبوت بيتو</button>
+    </div>
+    <div class="quiz-options" id="mill-opts">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', 20, renderMillionaire)">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+function useFiftyFifty(correctIdx) {
+  const btns = [...document.querySelectorAll(`#mill-opts button`)];
+  let removed = 0;
+  btns.forEach((b, i) => {
+    if (i !== correctIdx && removed < 2) {
+      b.style.visibility = `hidden`;
+      removed++;
+    }
+  });
+}
+function askRobotLifeline(exp) {
+  const fb = document.getElementById(`game-feedback`);
+  if (fb) fb.innerHTML = `<div class="feedback-banner info">تلميح الروبوت بيتو: تذكر أن ${exp}</div>`;
+}
+
+// --- Game 2: Snakes & Ladders ---
+function renderSnakesLadders() {
+  const body = document.getElementById(`game-body`);
+  const pos = gameRuntime.boardPos;
+  let cells = ``;
+  for (let i = 1; i <= 20; i++) {
+    const special = i === 4 ? `🪜` : i === 9 ? `🪜` : i === 14 ? `🐍` : i === 18 ? `🐍` : i === 20 ? `🏆` : i;
+    cells += `<div class="tile-cell ${i === pos ? 'revealed' : ''}">${i === pos ? '🤖 ' + special : special}</div>`;
+  }
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <div class="game-board-grid" style="grid-template-columns: repeat(5, minmax(0, 1fr));">${cells}</div>
+    <p style="font-weight:700;">أنت في الخانة ${pos}/20 — أجب للتقدم في السلم وتجنب الثعبان:</p>
+    <p style="font-weight:800;">${item.q}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="answerSnakes(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+function answerSnakes(chosen, correct, exp) {
+  const fb = document.getElementById(`game-feedback`);
+  const roll = Math.floor(Math.random() * 4) + 2;
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.boardPos = Math.min(20, gameRuntime.boardPos + roll);
+    if (gameRuntime.boardPos === 4) gameRuntime.boardPos = 10;
+    if (gameRuntime.boardPos === 9) gameRuntime.boardPos = 15;
+    gameRuntime.score += 20;
+    if (fb) fb.innerHTML = `<div class="feedback-banner ok">إجابة صحيحة! تقدمت ${roll} خطوات! ${exp}</div>`;
+  } else {
+    playSfx(`bad`);
+    gameRuntime.boardPos = Math.max(1, gameRuntime.boardPos - 2);
+    if (fb) fb.innerHTML = `<div class="feedback-banner bad">لدغة ثعبان! تراجعت خطوتين. ${exp}</div>`;
+  }
+  gameRuntime.qIdx++;
+  updateGameScoreUI();
+  if (gameRuntime.boardPos >= 20) {
+    playSfx(`win`);
+    addReward(3, 50);
+    fb.innerHTML = `<div class="feedback-banner ok">وصلت إلى خط النهاية! فزت بـ 3 نجوم!</div>`;
+    return;
+  }
+  setTimeout(renderSnakesLadders, 900);
+}
+
+// --- Game 3: Wheel of Fortune ---
+function renderWheelGame() {
+  const body = document.getElementById(`game-body`);
+  body.innerHTML = `
+    <div class="wheel-wrap">
+      <svg id="wheel-svg" class="wheel-svg" viewBox="0 0 200 200">
+        <path d="M100,100 L100,10 A90,90 0 0,1 190,100 Z" fill="#c2207f"/>
+        <path d="M100,100 L190,100 A90,90 0 0,1 100,190 Z" fill="#7c52aa"/>
+        <path d="M100,100 L100,190 A90,90 0 0,1 10,100 Z" fill="#0096cc"/>
+        <path d="M100,100 L10,100 A90,90 0 0,1 100,10 Z" fill="#d96a00"/>
+        <circle cx="100" cy="100" r="22" fill="#ffffff"/>
+        <text x="140" y="65" fill="#fff" font-size="14" font-weight="800">+50</text>
+        <text x="140" y="145" fill="#fff" font-size="14" font-weight="800">+30</text>
+        <text x="55" y="145" fill="#fff" font-size="14" font-weight="800">+40</text>
+        <text x="55" y="65" fill="#fff" font-size="14" font-weight="800">+20</text>
+      </svg>
+      <button type="button" class="btn btn-primary" onclick="spinWheelNow()">أدر عجلة الحظ!</button>
+      <div id="wheel-q-slot" style="width:100%;"></div>
+    </div>
+  `;
+}
+function spinWheelNow() {
+  playSfx(`click`);
+  const deg = 360 + Math.floor(Math.random() * 360);
+  gameRuntime.wheelAngle += deg;
+  const svg = document.getElementById(`wheel-svg`);
+  if (svg) svg.style.transform = `rotate(${gameRuntime.wheelAngle}deg)`;
+  const pts = [20, 30, 40, 50][Math.floor(Math.random() * 4)];
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  setTimeout(() => {
+    const slot = document.getElementById(`wheel-q-slot`);
+    if (!slot) return;
+    slot.innerHTML = `
+      <p style="font-weight:800;">جائزة هذه الجولة: ${pts} نقطة! — ${escapeHtml(item.q)}</p>
+      <div class="quiz-options">
+        ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', ${pts}, renderWheelGame)">${escapeHtml(o)}</button>`).join(``)}
+      </div>
+    `;
+  }, 600);
+}
+
+// --- Games 4 & 6: Timed Speed & One Minute Blitz ---
+function renderTimedBlitz(seconds) {
+  const body = document.getElementById(`game-body`);
+  let timeLeft = gameRuntime.timeLeft || (gameRuntime.diff === `hard` ? Math.max(8, seconds - 4) : seconds);
+  gameRuntime.timeLeft = timeLeft;
+
+  function drawQuestion() {
+    const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+    const sh = shuffleOptions(item.opts, item.ans);
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge">الوقت المتبقي: <span id="blitz-timer">${gameRuntime.timeLeft}</span> ث</span>
+        <span class="badge success">التتابع: ${gameRuntime.streak}</span>
+      </div>
+      <p style="font-weight:800; margin-top:10px;">${escapeHtml(item.q)}</p>
+      <div class="quiz-options">
+        ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="answerBlitz(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(o)}</button>`).join(``)}
+      </div>
+    `;
+  }
+  drawQuestion();
+  clearInterval(gameTimerId);
+  gameTimerId = setInterval(() => {
+    gameRuntime.timeLeft--;
+    const tEl = document.getElementById(`blitz-timer`);
+    if (tEl) tEl.textContent = gameRuntime.timeLeft;
+    if (gameRuntime.timeLeft <= 0) {
+      clearInterval(gameTimerId);
+      playSfx(`win`);
+      addReward(2, Math.min(80, gameRuntime.score));
+      body.innerHTML = `<div class="feedback-banner ok">انتهى الوقت! مجموع نقاطك: ${gameRuntime.score}</div>`;
+    }
+  }, 1000);
+}
+function answerBlitz(chosen, correct, exp) {
+  const fb = document.getElementById(`game-feedback`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.streak++;
+    gameRuntime.score += 10 * gameRuntime.streak;
+    if (fb) fb.innerHTML = `<div class="feedback-banner ok">صحيح! +${10 * gameRuntime.streak} — ${exp}</div>`;
+  } else {
+    playSfx(`bad`);
+    gameRuntime.streak = 0;
+    if (fb) fb.innerHTML = `<div class="feedback-banner bad">خطأ! التفسير: ${exp}</div>`;
+  }
+  gameRuntime.qIdx++;
+  updateGameScoreUI();
+  if (gameRuntime.timeLeft > 0) {
+    const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+    const sh = shuffleOptions(item.opts, item.ans);
+    const body = document.getElementById(`game-body`);
+    if (body) {
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge">الوقت المتبقي: <span id="blitz-timer">${gameRuntime.timeLeft}</span> ث</span>
+          <span class="badge success">التتابع: ${gameRuntime.streak}</span>
+        </div>
+        <p style="font-weight:800; margin-top:10px;">${escapeHtml(item.q)}</p>
+        <div class="quiz-options">
+          ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="answerBlitz(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(o)}</button>`).join(``)}
+        </div>
+      `;
+    }
+  }
+}
+
+// --- Game 5: Who Has the Right Answer ---
+function renderWhoIsRight() {
+  const body = document.getElementById(`game-body`);
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const chars = [`الروبوت بيتو`, `البطلة نورة`, `البطل زين`];
+  const wrongOpts = item.opts.filter((_, idx) => idx !== item.ans).slice(0, 2);
+  const claims = [
+    { name: chars[0], text: item.opts[item.ans], ok: true },
+    { name: chars[1], text: wrongOpts[0], ok: false },
+    { name: chars[2], text: wrongOpts[1], ok: false }
+  ].sort(() => Math.random() - 0.5);
+  const correctIdx = claims.findIndex(c => c.ok);
+  body.innerHTML = `
+    <p style="font-weight:800;">السؤال: ${escapeHtml(item.q)}</p>
+    <div class="card-grid">
+      ${claims.map((c, i) => `
+        <button type="button" class="btn option-btn" style="flex-direction:column; align-items:flex-start;" onclick="checkSimpleNext(${i}, ${correctIdx}, '${escapeForAttr(item.exp)}', 20, renderWhoIsRight)">
+          <span class="badge">${c.name}</span>
+          <span>"${escapeHtml(c.text)}"</span>
+        </button>
+      `).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 7: Two Teams Contest ---
+function renderTwoTeamsContest() {
+  const body = document.getElementById(`game-body`);
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  const team = gameRuntime.turn % 2;
+  body.innerHTML = `
+    <div style="display:flex; justify-content:space-around; background:var(--surface-container); padding:10px; border-radius:var(--rounded);">
+      <strong style="color:var(--primary);">الفريق الوردي: ${gameRuntime.teamScores[0]}</strong>
+      <strong style="color:var(--tertiary);">الفريق السماوي: ${gameRuntime.teamScores[1]}</strong>
+    </div>
+    <p style="font-weight:800; margin-top:10px;">دور ${team === 0 ? 'الفريق الوردي' : 'الفريق السماوي'}: ${escapeHtml(item.q)}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="answerTeam(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+function answerTeam(chosen, correct, exp) {
+  const team = gameRuntime.turn % 2;
+  const fb = document.getElementById(`game-feedback`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.teamScores[team] += 20;
+    gameRuntime.score += 20;
+    if (fb) fb.innerHTML = `<div class="feedback-banner ok">نقطة للفريق! ${exp}</div>`;
+  } else {
+    playSfx(`bad`);
+    if (fb) fb.innerHTML = `<div class="feedback-banner bad">فرصة ضائعة! ${exp}</div>`;
+  }
+  gameRuntime.turn++;
+  gameRuntime.qIdx++;
+  updateGameScoreUI();
+  setTimeout(renderTwoTeamsContest, 800);
+}
+
+// --- Game 8: Memory Matching ---
+function renderMemoryMatch() {
+  const body = document.getElementById(`game-body`);
+  const pairs = [
+    { id: 1, text: `Modem` }, { id: 1, text: `المودم` },
+    { id: 2, text: `VR` }, { id: 2, text: `الواقع الافتراضي` },
+    { id: 3, text: `MFA` }, { id: 3, text: `المصادقة المتعددة` },
+    { id: 4, text: `HTML` }, { id: 4, text: `تصميم الويب` },
+    { id: 5, text: `Cloud` }, { id: 5, text: `الحوسبة السحابية` },
+    { id: 6, text: `EKB` }, { id: 6, text: `بنك المعرفة` }
+  ].sort(() => Math.random() - 0.5);
+  gameRuntime.memCards = pairs;
+  gameRuntime.memFlipped = [];
+  gameRuntime.memMatched = [];
+  drawMemGrid();
+}
+function drawMemGrid() {
+  const body = document.getElementById(`game-body`);
+  if (!body) return;
+  body.innerHTML = `<div class="game-board-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    ${gameRuntime.memCards.map((c, idx) => {
+      const isM = gameRuntime.memMatched.includes(idx);
+      const isF = gameRuntime.memFlipped.includes(idx);
+      return `<button type="button" class="tile-cell ${isM ? 'matched' : isF ? 'revealed' : ''}" onclick="flipMemCard(${idx})">${isM || isF ? c.text : '؟'}</button>`;
+    }).join(``)}
+  </div>`;
+}
+function flipMemCard(idx) {
+  if (gameRuntime.memMatched.includes(idx) || gameRuntime.memFlipped.includes(idx) || gameRuntime.memFlipped.length >= 2) return;
+  gameRuntime.memFlipped.push(idx);
+  drawMemGrid();
+  if (gameRuntime.memFlipped.length === 2) {
+    const [a, b] = gameRuntime.memFlipped;
+    if (gameRuntime.memCards[a].id === gameRuntime.memCards[b].id) {
+      playSfx(`ok`);
+      gameRuntime.memMatched.push(a, b);
+      gameRuntime.memFlipped = [];
+      gameRuntime.score += 20;
+      updateGameScoreUI();
+      drawMemGrid();
+      if (gameRuntime.memMatched.length === gameRuntime.memCards.length) {
+        playSfx(`win`);
+        addReward(3, 40);
+        document.getElementById(`game-feedback`).innerHTML = `<div class="feedback-banner ok">أتممت لعبة الذاكرة بالكامل!</div>`;
+      }
+    } else {
+      playSfx(`bad`);
+      setTimeout(() => { gameRuntime.memFlipped = []; drawMemGrid(); }, 700);
+    }
+  }
+}
+
+// --- Game 9: Find the Differences ---
+function renderFindDifferences() {
+  const body = document.getElementById(`game-body`);
+  const diffs = [
+    { id: 1, x: 50, y: 40, label: `لون الراوتر` },
+    { id: 2, x: 140, y: 45, label: `أيقونة القفل` },
+    { id: 3, x: 95, y: 110, label: `زر السحابة` },
+    { id: 4, x: 165, y: 120, label: `هوائي الروبوت` }
+  ];
+  body.innerHTML = `
+    <p style="font-weight:700;">اضغط على الاختلافات الأربعة في الصورة الثانية (المكتشف: ${gameRuntime.diffsFound.length}/4):</p>
+    <div style="display:flex; flex-wrap:wrap; gap:16px; justify-content:center;">
+      <svg width="210" height="150" viewBox="0 0 210 150" style="background:#f8eef8; border-radius:16px;">
+        <rect x="25" y="25" width="45" height="30" rx="6" fill="#0096cc"/>
+        <circle cx="140" cy="45" r="14" fill="#c2207f"/>
+        <ellipse cx="95" cy="110" rx="28" ry="15" fill="#7c52aa"/>
+        <rect x="155" y="105" width="22" height="28" rx="4" fill="#d96a00"/>
+      </svg>
+      <svg width="210" height="150" viewBox="0 0 210 150" style="background:#f8eef8; border-radius:16px;">
+        <rect x="25" y="25" width="45" height="30" rx="6" fill="#c2207f" style="cursor:pointer" onclick="foundDiff(1, 'تغير لون الراوتر من السماوي إلى الوردي')"/>
+        <polygon points="140,30 154,56 126,56" fill="#c2207f" style="cursor:pointer" onclick="foundDiff(2, 'تغير شكل القفل من دائرة لمثلث')"/>
+        <ellipse cx="95" cy="110" rx="28" ry="15" fill="#15803d" style="cursor:pointer" onclick="foundDiff(3, 'تغير لون السحابة للأخضر')"/>
+        <circle cx="165" cy="120" r="14" fill="#d96a00" style="cursor:pointer" onclick="foundDiff(4, 'تغير شكل الهوائي لدائرة')"/>
+      </svg>
+    </div>
+  `;
+}
+function foundDiff(id, msg) {
+  if (gameRuntime.diffsFound.includes(id)) return;
+  gameRuntime.diffsFound.push(id);
+  gameRuntime.score += 20;
+  updateGameScoreUI();
+  playSfx(`ok`);
+  document.getElementById(`game-feedback`).innerHTML = `<div class="feedback-banner ok">أحسنت! اكتشفت: ${msg}</div>`;
+  renderFindDifferences();
+  if (gameRuntime.diffsFound.length === 4) {
+    playSfx(`win`);
+    addReward(2, 35);
+  }
+}
+
+// --- Game 10: Spot the Scientific Mistake ---
+function renderSpotMistake() {
+  const body = document.getElementById(`game-body`);
+  const cases = [
+    { parts: [`يربط المودم الشبكة بمزود الخدمة،`, `بينما تعمل المحولات على تبريد المعالج،`, `وتتيح الإنترانت اتصالاً خاصاً بالمدرسة.`], badIdx: 1, exp: `المحولات (Switches) توجه البيانات للجهاز المستهدف ولا تبرد المعالج.` },
+    { parts: [`في لغة HTML نستخدم الوسم <h1> للعنوان،`, `والوسم <p> لإدراج الفقرات،`, `وكلمة المرور الضعيفة مثل 123456 هي الأكثر أماناً.`], badIdx: 2, exp: `123456 كلمة مرور ضعيفة جداً؛ القوية تضم أحرفاً كبيرة وصغيرة وأرقاماً ورموزاً.` }
+  ];
+  const c = cases[gameRuntime.qIdx % cases.length];
+  body.innerHTML = `
+    <p style="font-weight:700;">اضغط على الجملة التي تحتوي على خطأ علمي:</p>
+    <div style="display:grid; gap:8px;">
+      ${c.parts.map((p, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${c.badIdx}, '${escapeForAttr(c.exp)}', 25, renderSpotMistake)">${escapeHtml(p)}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 11: Escape Room ---
+function renderEscapeRoom() {
+  const body = document.getElementById(`game-body`);
+  const doors = [
+    { q: `الباب 1: ما التقنية التي تغمرك في عالم 3D بالكامل عبر سماعة رأس؟`, opts: [`VR`, `HTML`, `OneDrive`], ans: 0, exp: `الواقع الافتراضي VR ينشئ بيئة ثلاثية الأبعاد غامرة.` },
+    { q: `الباب 2: أي أسلوب يطلب كلمة مرور + رمز تحقق؟`, opts: [`Scareware`, `MFA`, `Phishing`], ans: 1, exp: `المصادقة متعددة العوامل MFA تضاعف أمان الحساب.` },
+    { q: `الباب 3: منصة تضم مصادر علمية مصرية موثوقة مجاناً:`, opts: [`EKB بنك المعرفة`, `لعبة عشوائية`, `نافذة تخويف`], ans: 0, exp: `بنك المعرفة المصري EKB مرجع علمي مجاني وموثوق.` }
+  ];
+  if (gameRuntime.escapeStage >= doors.length) {
+    playSfx(`win`);
+    addReward(4, 60);
+    body.innerHTML = `<div class="feedback-banner ok">هربت من المختبر الرقمي بنجاح! جميع الأبواب مفتوحة!</div>`;
+    return;
+  }
+  const d = doors[gameRuntime.escapeStage];
+  const sh = shuffleOptions(d.opts, d.ans);
+  body.innerHTML = `
+    <div class="badge">الباب ${gameRuntime.escapeStage + 1} من 3 🔒</div>
+    <p style="font-weight:800; margin-top:8px;">${d.q}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="advanceEscape(${i}, ${sh.ans}, '${escapeForAttr(d.exp)}')">${o}</button>`).join(``)}
+    </div>
+  `;
+}
+function advanceEscape(chosen, correct, exp) {
+  const fb = document.getElementById(`game-feedback`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.escapeStage++;
+    gameRuntime.score += 30;
+    updateGameScoreUI();
+    fb.innerHTML = `<div class="feedback-banner ok">انفتح القفل! ${exp}</div>`;
+    setTimeout(renderEscapeRoom, 700);
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">الرمز خاطئ! تلميح: ${exp}</div>`;
+  }
+}
+
+// --- Game 12: Treasure Hunt ---
+function renderTreasureHunt() {
+  const body = document.getElementById(`game-body`);
+  if (!gameRuntime.treasureGrid.length) {
+    gameRuntime.treasureGrid = Array(12).fill(0).map((_, i) => i < 4 ? `💎` : `❓`);
+    gameRuntime.treasureGrid.sort(() => Math.random() - 0.5);
+    gameRuntime.dug = [];
+  }
+  body.innerHTML = `
+    <p style="font-weight:700;">اضغط على المربعات للبحث عن الجواهر الأربع المخفية!</p>
+    <div class="game-board-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+      ${gameRuntime.treasureGrid.map((val, i) => `
+        <button type="button" class="tile-cell ${gameRuntime.dug.includes(i) ? 'revealed' : ''}" onclick="digTile(${i})">
+          ${gameRuntime.dug.includes(i) ? val : '🗺️'}
+        </button>
+      `).join(``)}
+    </div>
+  `;
+}
+function digTile(idx) {
+  if (gameRuntime.dug.includes(idx)) return;
+  gameRuntime.dug.push(idx);
+  const val = gameRuntime.treasureGrid[idx];
+  if (val === `💎`) {
+    playSfx(`win`);
+    gameRuntime.score += 25;
+    addReward(1, 20);
+    document.getElementById(`game-feedback`).innerHTML = `<div class="feedback-banner ok">وجدت جوهرة رقمية! +25 نقطة</div>`;
+  } else {
+    playSfx(`click`);
+    document.getElementById(`game-feedback`).innerHTML = `<div class="feedback-banner info">واصل البحث في بقية الخريطة!</div>`;
+  }
+  updateGameScoreUI();
+  renderTreasureHunt();
+}
+
+// --- Games 13 & 28: Riddle & Mystery Character ---
+function renderRiddleOrMystery(isMystery) {
+  const body = document.getElementById(`game-body`);
+  const list = isMystery
+    ? [
+        { q: `أنا برنامج أدير كل مكونات الحاسوب وأصل بين المستخدم والجهاز، فمن أنا؟`, opts: [`نظام التشغيل OS`, `كابل USB`, `الصورة PNG`], ans: 0, exp: `نظام التشغيل يدير الجهاز ويشغل التطبيقات.` },
+        { q: `أنا قفاز إلكتروني يترجم لغة الإشارة إلى كلام مسموع، فمن أنا؟`, opts: [`القفاز الذكي`, `المودم`, `الطابعة`], ans: 0, exp: `القفازات الذكية من أبرز تقنيات التكنولوجيا المساعدة.` }
+      ]
+    : [
+        { q: `لغز: شبكة في مدرستنا لا يدخلها أحد من خارج المدرسة، ما اسمها؟`, opts: [`الإنترانت`, `الإنترنت`, `البلوتوث`], ans: 0, exp: `الإنترانت شبكة داخلية مغلقة.` },
+        { q: `لغز: أظهر لك مجسماً ثلاثي الأبعاد فوق طاولة غرفتك بكاميرا الهاتف، من أنا؟`, opts: [`الواقع المعزز AR`, `الواقع الافتراضي VR`, `القرص الصلب`], ans: 0, exp: `الواقع المعزز يدمج المجسمات الرقمية في العالم الحقيقي.` }
+      ];
+  const item = list[gameRuntime.qIdx % list.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <p style="font-weight:800;">${item.q}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', 20, () => renderRiddleOrMystery(${isMystery}))">${o}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 14: Who Am I? (Progressive Clues) ---
+function renderWhoAmI() {
+  const body = document.getElementById(`game-body`);
+  const items = [
+    { clues: [`أستخدم في حفظ الملفات عبر الإنترنت.`, `أوفر مساحة على جهازك.`, `من أمثلتي OneDrive وGoogle Drive.`], opts: [`التخزين السحابي`, `المودم`, `لغة HTML`], ans: 0, exp: `التخزين السحابي يحفظ الملفات على خوادم الإنترنت.` },
+    { clues: [`أنا رسالة مزيفة تصل بريدك.`, `أطلب منك كلمة المرور بسرعة.`, `أسلوبي هو الخداع لسرقة البيانات.`], opts: [`التصيد الاحتيالي`, `التشفير`, `نظام iOS`], ans: 0, exp: `التصيد الاحتيالي يخدع المستخدم لسرقة بياناته.` }
+  ];
+  const cur = items[gameRuntime.qIdx % items.length];
+  const sh = shuffleOptions(cur.opts, cur.ans);
+  body.innerHTML = `
+    <div style="background:var(--surface-container); padding:12px; border-radius:var(--rounded); margin-bottom:10px;">
+      <strong>التلميحات المكشوفة:</strong>
+      <ul>${cur.clues.slice(0, gameRuntime.clueStep).map(c => `<li>${c}</li>`).join(``)}</ul>
+      ${gameRuntime.clueStep < 3 ? `<button type="button" class="btn btn-sky btn-sm" onclick="gameRuntime.clueStep++; renderWhoAmI()">كشف تلميح إضافي</button>` : ``}
+    </div>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="gameRuntime.clueStep=1; checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(cur.exp)}', 25, renderWhoAmI)">${o}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 15: Crossword Mini ---
+function renderCrosswordMini() {
+  const body = document.getElementById(`game-body`);
+  body.innerHTML = `
+    <p style="font-weight:700;">أكمل المصطلحين المتقاطعين (بحروف عربية أو إنجليزية):</p>
+    <div class="field-group" style="margin-bottom:10px;">
+      <label for="cw-1" class="field-label">1. أفقي: جهاز يحول إشارة الإنترنت إلى رقمية (4 حروف بالعربية: مودم)</label>
+      <input id="cw-1" class="pill-input" placeholder="اكتب الإجابة...">
+    </div>
+    <div class="field-group" style="margin-bottom:10px;">
+      <label for="cw-2" class="field-label">2. رأسي: لغة تصميم صفحات الويب (4 أحرف بالإنجليزية: HTML)</label>
+      <input id="cw-2" class="pill-input" placeholder="اكتب الإجابة...">
+    </div>
+    <button type="button" class="btn btn-primary" onclick="checkCrosswordMini()">تحقق من الحل</button>
+  `;
+}
+function checkCrosswordMini() {
+  const a1 = (document.getElementById(`cw-1`)?.value || ``).trim();
+  const a2 = (document.getElementById(`cw-2`)?.value || ``).trim().toUpperCase();
+  const fb = document.getElementById(`game-feedback`);
+  if ((a1 === `مودم` || a1 === `المودم`) && a2 === `HTML`) {
+    playSfx(`win`);
+    gameRuntime.score += 40;
+    addReward(2, 30);
+    updateGameScoreUI();
+    fb.innerHTML = `<div class="feedback-banner ok">رائع! حللت الكلمات المتقاطعة بنجاح!</div>`;
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">تحقق من الكلمتين: (مودم) و(HTML).</div>`;
+  }
+}
+
+// --- Game 16: Word Search ---
+function renderWordSearch() {
+  const body = document.getElementById(`game-body`);
+  const words = [`سحابة`, `مودم`, `سهم`];
+  const grid = [`س`, `ح`, `ا`, `ب`, `ة`, `ت`, `م`, `و`, `د`, `م`, `س`, `ه`, `م`, `ق`, `ر`];
+  if (!gameRuntime.wsFound) gameRuntime.wsFound = [];
+  body.innerHTML = `
+    <p style="font-weight:700;">اضغط على الكلمات التقنية المكتشفة في الشبكة (${gameRuntime.wsFound.length}/3):</p>
+    <div class="game-board-grid" style="grid-template-columns: repeat(5, minmax(0, 1fr)); max-width:340px;">
+      ${grid.map((ch, idx) => `<div class="tile-cell">${ch}</div>`).join(``)}
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      ${words.map(w => `<button type="button" class="btn btn-sm ${gameRuntime.wsFound.includes(w) ? 'btn-sky' : 'btn-ghost'}" onclick="markWsWord('${w}')">وجدت كلمة: ${w}</button>`).join(``)}
+    </div>
+  `;
+}
+function markWsWord(w) {
+  if (!gameRuntime.wsFound.includes(w)) {
+    gameRuntime.wsFound.push(w);
+    gameRuntime.score += 15;
+    playSfx(`ok`);
+    updateGameScoreUI();
+    if (gameRuntime.wsFound.length === 3) {
+      playSfx(`win`);
+      addReward(2, 30);
+      document.getElementById(`game-feedback`).innerHTML = `<div class="feedback-banner ok">أحسنت! عثرت على جميع الكلمات الثلاث!</div>`;
+    }
+    renderWordSearch();
+  }
+}
+
+// --- Games 17 & 18: Term/Image Matching ---
+function renderPairMatching(isVisual) {
+  const body = document.getElementById(`game-body`);
+  const pairs = isVisual
+    ? [
+        { k: `🌐 شبكة عالمية`, v: `الإنترنت` },
+        { k: `☁️ ملفات أونلاين`, v: `الحوسبة السحابية` },
+        { k: `🔐 بصمة وإصبع`, v: `القياسات الحيوية` }
+      ]
+    : [
+        { k: `المودم`, v: `يحول الإشارة الرقمية` },
+        { k: `الوسم <h1>`, v: `العنوان الرئيسي بالويب` },
+        { k: `التصيد`, v: `رسائل خداعية لسرقة البيانات` }
+      ];
+  if (!gameRuntime.pairDone) gameRuntime.pairDone = [];
+  const rights = [...pairs].sort(() => Math.random() - 0.5);
+  body.innerHTML = `
+    <p style="font-weight:700;">اختر عنصراً من اليمين ثم ما يطابقه من اليسار:</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div style="display:grid; gap:8px;">
+        ${pairs.map(p => `<button type="button" class="btn option-btn ${gameRuntime.pairDone.includes(p.k) ? 'correct' : ''}" onclick="pickLeftPair('${escapeForAttr(p.k)}')">${escapeHtml(p.k)}</button>`).join(``)}
+      </div>
+      <div style="display:grid; gap:8px;">
+        ${rights.map(p => `<button type="button" class="btn option-btn ${gameRuntime.pairDone.includes(p.k) ? 'correct' : ''}" onclick="pickRightPair('${escapeForAttr(p.k)}')">${escapeHtml(p.v)}</button>`).join(``)}
+      </div>
+    </div>
+  `;
+}
+function pickLeftPair(k) { gameRuntime.selectedLeft = k; playSfx(`click`); }
+function pickRightPair(k) {
+  const fb = document.getElementById(`game-feedback`);
+  if (!gameRuntime.selectedLeft) {
+    fb.innerHTML = `<div class="feedback-banner info">اختر أولاً من العمود الأيمن!</div>`;
+    return;
+  }
+  if (gameRuntime.selectedLeft === k) {
+    playSfx(`ok`);
+    if (!gameRuntime.pairDone.includes(k)) gameRuntime.pairDone.push(k);
+    gameRuntime.score += 20;
+    updateGameScoreUI();
+    fb.innerHTML = `<div class="feedback-banner ok">توصيل صحيح!</div>`;
+    if (gameRuntime.pairDone.length === 3) { playSfx(`win`); addReward(2, 30); }
+    renderPairMatching(gameRuntime.gameId === 17);
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">ليس مطابقاً، حاول مرة أخرى.</div>`;
+  }
+  gameRuntime.selectedLeft = null;
+}
+
+// --- Game 19: Drag & Drop ---
+function renderDragDropGame() {
+  const body = document.getElementById(`game-body`);
+  body.innerHTML = `
+    <p style="font-weight:700;">اسحب كل تقنية إلى مجالها المناسب (أو اضغط للنقل):</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;" id="dd-chips">
+      <button type="button" class="btn btn-primary btn-sm" draggable="true" ondragstart="event.dataTransfer.setData('text', 'VR')" onclick="placeDdChip('VR', 'future')">الواقع الافتراضي VR</button>
+      <button type="button" class="btn btn-secondary btn-sm" draggable="true" ondragstart="event.dataTransfer.setData('text', 'MFA')" onclick="placeDdChip('MFA', 'security')">المصادقة MFA</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="tile-cell" style="min-height:80px; flex-direction:column;" ondragover="event.preventDefault()" ondrop="dropDd(event, 'future')">
+        <strong>تقنية مستقبلية</strong><span id="dd-zone-future"></span>
+      </div>
+      <div class="tile-cell" style="min-height:80px; flex-direction:column;" ondragover="event.preventDefault()" ondrop="dropDd(event, 'security')">
+        <strong>حماية البيانات</strong><span id="dd-zone-security"></span>
+      </div>
+    </div>
+  `;
+}
+function dropDd(e, zone) {
+  e.preventDefault();
+  const item = e.dataTransfer.getData(`text`);
+  placeDdChip(item, zone);
+}
+function placeDdChip(item, zone) {
+  const ok = (item === `VR` && zone === `future`) || (item === `MFA` && zone === `security`);
+  const fb = document.getElementById(`game-feedback`);
+  if (ok) {
+    playSfx(`ok`);
+    const z = document.getElementById(`dd-zone-` + zone);
+    if (z) z.textContent = item + ` ✓`;
+    gameRuntime.score += 20;
+    updateGameScoreUI();
+    fb.innerHTML = `<div class="feedback-banner ok">إسقاط موفق!</div>`;
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">حاول وضع العنصر في التصنيف الصحيح.</div>`;
+  }
+}
+
+// --- Game 20: Order Steps ---
+function renderStepOrderGame() {
+  const body = document.getElementById(`game-body`);
+  if (!gameRuntime.steps) {
+    gameRuntime.steps = [`اختيار الصلاحية (عرض فقط)`, `تسجيل الدخول إلى OneDrive`, `الضغط على زر التحميل Upload`];
+  }
+  body.innerHTML = `
+    <p style="font-weight:700;">رتّب خطوات رفع ومشاركة ملف على OneDrive من الأعلى للأسفل:</p>
+    <div style="display:grid; gap:8px;">
+      ${gameRuntime.steps.map((s, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-container); padding:10px; border-radius:var(--rounded);">
+          <span>${i + 1}. ${s}</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="moveStep(${i}, -1)">↑</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="moveStep(${i}, 1)">↓</button>
+          </div>
+        </div>
+      `).join(``)}
+    </div>
+    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="verifyStepsOrder()">تحقق من الترتيب</button>
+  `;
+}
+function moveStep(idx, dir) {
+  const n = idx + dir;
+  if (n < 0 || n >= gameRuntime.steps.length) return;
+  [gameRuntime.steps[idx], gameRuntime.steps[n]] = [gameRuntime.steps[n], gameRuntime.steps[idx]];
+  renderStepOrderGame();
+}
+function verifyStepsOrder() {
+  const ok = gameRuntime.steps[0].includes(`تسجيل الدخول`) && gameRuntime.steps[1].includes(`التحميل`);
+  const fb = document.getElementById(`game-feedback`);
+  if (ok) {
+    playSfx(`win`);
+    gameRuntime.score += 35;
+    addReward(2, 30);
+    updateGameScoreUI();
+    fb.innerHTML = `<div class="feedback-banner ok">ترتيب مثالي! أولاً نسجل الدخول، ثم نرفع الملف، ثم نضبط الصلاحية.</div>`;
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">أعد الترتيب: ابدأ بتسجيل الدخول ثم الرفع ثم الصلاحية.</div>`;
+  }
+}
+
+// --- Game 21: Classify Elements ---
+function renderGroupClassifyGame() {
+  const body = document.getElementById(`game-body`);
+  const items = [
+    { name: `المودم (Modem)`, unit: 1 },
+    { name: `برمجيات التخويف (Scareware)`, unit: 2 },
+    { name: `التخزين السحابي (OneDrive)`, unit: 2 },
+    { name: `وسوم لغة HTML`, unit: 1 }
+  ];
+  const cur = items[gameRuntime.qIdx % items.length];
+  body.innerHTML = `
+    <p style="font-weight:800;">صنّف هذا المفهوم: "${cur.name}"</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" onclick="checkSimpleNext(1, ${cur.unit === 1 ? 1 : 2}, 'الوحدة الأولى تركز على الشبكات والتقنيات والويب.', 20, renderGroupClassifyGame)">الوحدة 1: تكنولوجيا المعلومات</button>
+      <button type="button" class="btn btn-secondary" onclick="checkSimpleNext(2, ${cur.unit === 2 ? 2 : 1}, 'الوحدة الثانية تركز على الأمن الرقمي والسحابة.', 20, renderGroupClassifyGame)">الوحدة 2: الأمن والسلامة السحابية</button>
+    </div>
+  `;
+}
+
+// --- Game 22: Fill in the Blank ---
+function renderFillBlankGame() {
+  const body = document.getElementById(`game-body`);
+  const items = [
+    { sent: `يُستخدم الوسم ______ لكتابة فقرة نصية في HTML.`, opts: [`<p>`, `<h1>`, `<img>`], ans: 0, exp: `<p> مخصص للفقرات النصية.` },
+    { sent: `تعمل ______ على إرسال البيانات لجهاز محدد داخل الشبكة.`, opts: [`المحولات Switches`, `القفازات`, `البورصة`], ans: 0, exp: `المحولات توجه البيانات بذكاء.` }
+  ];
+  const item = items[gameRuntime.qIdx % items.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <p style="font-weight:800;">${escapeHtml(item.sent)}</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn btn-sky" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', 20, renderFillBlankGame)">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 23: True or False ---
+function renderTrueFalseGame() {
+  const body = document.getElementById(`game-body`);
+  const items = [
+    { q: `الإنترانت شبكة عالمية مفتوحة لجميع سكان العالم.`, ans: 1, exp: `خطأ: الإنترانت شبكة مغلقة خاصة بمؤسسة أو مدرسة.` },
+    { q: `تشفير البيانات يحميها بتحويلها إلى رموز غير مفهومة لغير المصرح لهم.`, ans: 0, exp: `صواب: التشفير يحمي سرية المعلومات.` },
+    { q: `من قواعد اللعب الآمن مشاركة عنوان المنزل مع زملاء اللعبة الغرباء.`, ans: 1, exp: `خطأ: يجب عدم مشاركة أي بيانات شخصية مع الغرباء.` }
+  ];
+  const cur = items[gameRuntime.qIdx % items.length];
+  body.innerHTML = `
+    <p style="font-weight:800; font-size:1.1rem;">${cur.q}</p>
+    <div style="display:flex; gap:12px;">
+      <button type="button" class="btn btn-primary" onclick="checkSimpleNext(0, ${cur.ans}, '${escapeForAttr(cur.exp)}', 15, renderTrueFalseGame)">صح ✓</button>
+      <button type="button" class="btn btn-danger" onclick="checkSimpleNext(1, ${cur.ans}, '${escapeForAttr(cur.exp)}', 15, renderTrueFalseGame)">خطأ ✕</button>
+    </div>
+  `;
+}
+
+// --- Game 24: MCQ Quiz ---
+function renderMcqQuizGame() {
+  const body = document.getElementById(`game-body`);
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <span class="badge grape">${item.lessonTitle}</span>
+    <p style="font-weight:800; margin-top:8px;">${escapeHtml(item.q)}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', 20, renderMcqQuizGame)">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Games 25, 26, 27: Scenario & Decision ---
+function renderScenarioChallenge(id) {
+  const body = document.getElementById(`game-body`);
+  const items = [
+    { q: `وصلك بريد يزعم فوزك بجهاز لوحي ويطلب كلمة مرور حسابك، ماذا تفعل؟`, opts: [`أحذف الرسالة وأبلغ والديّ`, `أدخل كلمة المرور فوراً`, `أرسلها لأصدقائي`], ans: 0, exp: `هذه رسالة تصيد احتيالي Phishing ويجب تجاهلها وإبلاغ راشد.` },
+    { q: `تشارك عرضاً تقديمياً مع معلمك للمراجعة فقط دون تعديل، ما الإذن المناسب؟`, opts: [`للعرض فقط View`, `تعديل وحذف Edit`, `مشاركة عامة للجميع`], ans: 0, exp: `صلاحية العرض فقط تحمي ملفك من التعديلات غير المقصودة.` }
+  ];
+  const cur = items[gameRuntime.qIdx % items.length];
+  const sh = shuffleOptions(cur.opts, cur.ans);
+  body.innerHTML = `
+    <p style="font-weight:800;">${cur.q}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(cur.exp)}', 25, () => renderScenarioChallenge(${id}))">${o}</button>`).join(``)}
+    </div>
+  `;
+}
+
+// --- Game 29: Unlock Padlock ---
+function renderUnlockPadlock() {
+  const body = document.getElementById(`game-body`);
+  if (gameRuntime.lockStage >= 4) {
+    playSfx(`win`);
+    addReward(3, 45);
+    body.innerHTML = `<div class="feedback-banner ok">🔓 تم فتح القفل الإلكتروني المكون من 4 أرقام بنجاح!</div>`;
+    return;
+  }
+  const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+  const sh = shuffleOptions(item.opts, item.ans);
+  body.innerHTML = `
+    <div style="display:flex; gap:8px; font-size:1.4rem; margin-bottom:10px;">
+      ${[0,1,2,3].map(i => `<span class="badge ${i < gameRuntime.lockStage ? 'success' : ''}">${i < gameRuntime.lockStage ? '🔓 ' + (i+4) : '🔒 ?'}</span>`).join(``)}
+    </div>
+    <p style="font-weight:800;">لفك الخانة ${gameRuntime.lockStage + 1}: ${escapeHtml(item.q)}</p>
+    <div class="quiz-options">
+      ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="unlockRing(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}')">${escapeHtml(o)}</button>`).join(``)}
+    </div>
+  `;
+}
+function unlockRing(chosen, correct, exp) {
+  const fb = document.getElementById(`game-feedback`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.lockStage++;
+    gameRuntime.score += 25;
+    fb.innerHTML = `<div class="feedback-banner ok">انفتحت خانة! ${exp}</div>`;
+  } else {
+    playSfx(`bad`);
+    fb.innerHTML = `<div class="feedback-banner bad">حاول رقم آخر! ${exp}</div>`;
+  }
+  gameRuntime.qIdx++;
+  updateGameScoreUI();
+  setTimeout(renderUnlockPadlock, 600);
+}
+
+// --- Game 30: Star Collector ---
+function renderStarCollectorGame() {
+  const body = document.getElementById(`game-body`);
+  body.innerHTML = `
+    <p style="font-weight:700;">اجمع النجوم الذهبية (النجوم المجموعة: ${gameRuntime.starCount}/5) ثم أجب سؤال المكافأة!</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:16px; background:var(--surface-container); border-radius:var(--rounded);">
+      ${[0,1,2,3,4].map(i => `<button type="button" class="btn ${i < gameRuntime.starCount ? 'btn-sky' : 'btn-primary'}" onclick="collectGameStar(${i})">${i < gameRuntime.starCount ? '✓' : '★ نجمة'}</button>`).join(``)}
+    </div>
+    <div id="star-bonus-q" style="margin-top:12px;"></div>
+  `;
+}
+function collectGameStar(idx) {
+  if (idx >= gameRuntime.starCount) {
+    gameRuntime.starCount++;
+    gameRuntime.score += 10;
+    playSfx(`ok`);
+    updateGameScoreUI();
+    renderStarCollectorGame();
+  }
+  if (gameRuntime.starCount >= 5) {
+    const slot = document.getElementById(`star-bonus-q`);
+    const item = gameRuntime.pool[gameRuntime.qIdx % gameRuntime.pool.length];
+    const sh = shuffleOptions(item.opts, item.ans);
+    if (slot) {
+      slot.innerHTML = `
+        <p style="font-weight:800;">سؤال مضاعفة النجوم: ${escapeHtml(item.q)}</p>
+        <div class="quiz-options">
+          ${sh.opts.map((o, i) => `<button type="button" class="btn option-btn" onclick="checkSimpleNext(${i}, ${sh.ans}, '${escapeForAttr(item.exp)}', 50, () => { gameRuntime.starCount=0; renderStarCollectorGame(); })">${escapeHtml(o)}</button>`).join(``)}
+        </div>
+      `;
+    }
+  }
+}
+
+// Shared Turn Helper
+function checkSimpleNext(chosen, correct, exp, pts, nextFn) {
+  const fb = document.getElementById(`game-feedback`);
+  if (chosen === correct) {
+    playSfx(`ok`);
+    gameRuntime.score += pts;
+    addReward(1, pts);
+    if (fb) fb.innerHTML = `<div class="feedback-banner ok">إجابة ممتازة! +${pts} نقطة — ${escapeHtml(exp)}</div>`;
+  } else {
+    playSfx(`bad`);
+    if (fb) fb.innerHTML = `<div class="feedback-banner bad">إجابة خاطئة! التفسير: ${escapeHtml(exp)}</div>`;
+  }
+  gameRuntime.qIdx++;
+  updateGameScoreUI();
+  setTimeout(nextFn, 900);
+}
+
+function updateGameScoreUI() {
+  const pill = document.getElementById(`game-score-pill`);
+  if (pill) pill.textContent = `النقاط: ` + gameRuntime.score;
+}
+
+// ==================== 8. UTILITIES & INIT ====================
+function escapeHtml(str) {
+  return String(str).replace(/&/g, `&amp;`).replace(/</g, `&lt;`).replace(/>/g, `&gt;`).replace(/"/g, `&quot;`);
+}
+function escapeForAttr(str) {
+  return String(str).replace(/\\/g, `\\\\`).replace(/'/g, `\\'`).replace(/\n/g, ` `);
+}
+
+async function bootstrapAcademy() {
+  await loadInitialState();
+  populateLessonSelect();
+  updateHud();
+  initWorld3D();
+  renderGamesCatalog();
+  if (appState.currentView !== `world`) {
+    switchView(appState.currentView);
+  }
+  window.addEventListener(`resize`, resizeWorldCanvas);
+  if (window.lucide) window.lucide.createIcons();
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, bootstrapAcademy);
+</script>
+</body>
+</html>
