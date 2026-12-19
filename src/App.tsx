@@ -29,6 +29,8 @@ import { GamesCenterView } from './components/GamesCenterView';
 import { FinalExamsView } from './components/FinalExamsView';
 import { SmartTutorWidget } from './components/SmartTutorWidget';
 
+const staticPages = import.meta.env.MODE === 'github-pages';
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -240,7 +242,7 @@ export default function App() {
           </div>
 
           {/* Row 2: Primary Navigation Tabs */}
-          <nav className="flex items-center gap-2 overflow-x-auto pb-0.5">
+          <nav className="flex flex-wrap items-center gap-2 pb-0.5">
             {([
               { id: 'world' as ViewMode, label: UI_COPY.navWorld, icon: Globe2, accent: 'bg-[#0096cc]' },
               { id: 'lessons' as ViewMode, label: UI_COPY.navLessons, icon: BookOpen, accent: 'bg-[#7c52aa]' },
@@ -334,11 +336,16 @@ export default function App() {
       <footer className="border-t-2 border-[#2e1a28]/10 bg-[#f8eef8]/60 py-4 px-4 sm:px-6 mt-8">
         <div className="max-w-[1400px] mx-auto text-center text-xs font-bold text-[#6e527a]">
           {t(UI_COPY.footer.note, lang)}
+          {staticPages && <p className="mt-2 text-[#5e4656]">
+            {lang === 'ar'
+              ? 'المساعد الذكي بيتو غير متاح على هذه النسخة لأنه يحتاج إلى خادم منفصل.'
+              : 'Bito, the AI tutor, is unavailable on this version because it needs a separate server.'}
+          </p>}
         </div>
       </footer>
 
       {/* Smart AI Tutor Assistant */}
-      <SmartTutorWidget
+      {!staticPages && <SmartTutorWidget
         lang={lang}
         currentLesson={
           state.currentView === 'lessons'
@@ -346,7 +353,7 @@ export default function App() {
             : null
         }
         onSfx={handleSfx}
-      />
+      />}
     </div>
   );
 }

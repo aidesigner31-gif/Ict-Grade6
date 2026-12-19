@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { LessonModelType } from '../types/academy';
@@ -6,6 +6,7 @@ import { LessonModelType } from '../types/academy';
 interface Lesson3DModelProps {
   modelType: LessonModelType;
   label: string;
+  lang: 'ar' | 'en';
 }
 
 function detectSoftwareGl(): boolean {
@@ -22,8 +23,9 @@ function detectSoftwareGl(): boolean {
   }
 }
 
-export const Lesson3DModel: React.FC<Lesson3DModelProps> = ({ modelType, label }) => {
+export const Lesson3DModel: React.FC<Lesson3DModelProps> = ({ modelType, label, lang }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -40,10 +42,17 @@ export const Lesson3DModel: React.FC<Lesson3DModelProps> = ({ modelType, label }
     const camera = new THREE.PerspectiveCamera(44, width / Math.max(height, 1), 0.1, 80);
     camera.position.set(0, 2.1, 6.2);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
+    setWebglUnavailable(false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -278,9 +287,11 @@ export const Lesson3DModel: React.FC<Lesson3DModelProps> = ({ modelType, label }
   }, [modelType, label]);
 
   return (
-    <div
-      ref={mountRef}
-      className="w-full h-full min-h-[240px] rounded-2xl overflow-hidden"
-    />
+    <div className="relative w-full h-full min-h-[240px] rounded-2xl overflow-hidden bg-[#1b102d]">
+      <div ref={mountRef} className="w-full h-full" />
+      {webglUnavailable && <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 p-5 text-center text-white">
+        {lang === 'ar' ? 'العرض ثلاثي الأبعاد غير متاح على متصفحك.' : '3D is unavailable in this browser.'}
+      </p>}
+    </div>
   );
 };

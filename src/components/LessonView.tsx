@@ -496,7 +496,7 @@ export function LessonView({
         <div className="lg:col-span-5">
           <div className="rounded-2xl overflow-hidden border-2 border-[#0096cc]/30 bg-white">
             <div className="h-56 sm:h-64 w-full">
-              <Lesson3DModel modelType={lesson.modelType} label={t(lesson.title, lang)} />
+              <Lesson3DModel lang={lang} modelType={lesson.modelType} label={t(lesson.title, lang)} />
             </div>
             <div className="px-3 py-2 bg-[#f0f9ff] border-t border-[#0096cc]/20 text-center text-[11px] font-bold text-[#0073a1]">
               {t(UI_COPY.lesson.dragHint, lang)}

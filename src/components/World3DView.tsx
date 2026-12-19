@@ -56,6 +56,7 @@ export const World3DView: React.FC<World3DViewProps> = ({
   onSfx,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const cameraZoneRef = useRef<CameraZone>('overview');
   const [activeZone, setActiveZone] = useState<CameraZone>('overview');
   const [robotMsg, setRobotMsg] = useState<string>('');
@@ -125,10 +126,17 @@ export const World3DView: React.FC<World3DViewProps> = ({
     const camera = new THREE.PerspectiveCamera(46, width / Math.max(height, 1), 0.1, 200);
     camera.position.set(6, 15, 25);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
+    setWebglUnavailable(false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
@@ -606,11 +614,11 @@ export const World3DView: React.FC<World3DViewProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* 3D Canvas Stage */}
-        <div className="lg:col-span-2 relative rounded-3xl overflow-hidden bg-[#160f2b] shadow-[0_10px_28px_rgb(194_32_127_/_0.26)] h-[460px] sm:h-[520px]">
-          <div ref={mountRef} className="w-full h-full" />
+        <div className="lg:col-span-2 relative rounded-3xl overflow-hidden bg-[#160f2b] shadow-[0_10px_28px_rgb(194_32_127_/_0.26)]" style={{ height: webglUnavailable ? 165 : undefined }}>
+          <div ref={mountRef} className={webglUnavailable ? "h-full w-full" : "w-full h-[460px] sm:h-[520px]"} />
 
           {/* Minimal Top Overlay (no backdrop-blur over WebGL) */}
-          <div className="absolute top-4 inset-x-4 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+          {!webglUnavailable && <div className="absolute top-4 inset-x-4 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
             <div className="bg-white/95 text-[#2e1a28] rounded-2xl px-4 py-2.5 shadow-lg max-w-sm pointer-events-auto text-sm leading-snug">
               <div className="text-xs font-bold text-[#c2207f] mb-0.5">{t(UI_COPY.world.robotName, lang)}</div>
               <div className="font-semibold">{robotMsg}</div>
@@ -618,10 +626,16 @@ export const World3DView: React.FC<World3DViewProps> = ({
             <div className="bg-[#15803d] text-white rounded-full px-3.5 py-1.5 text-xs font-bold shadow pointer-events-auto whitespace-nowrap">
               {zoneLabel(activeZone)}
             </div>
-          </div>
+          </div>}
+
+          {webglUnavailable && (
+            <div className="absolute inset-x-5 top-1/2 -translate-y-1/2 rounded-2xl bg-white/95 px-5 py-4 text-center font-bold text-[#2e1a28]">
+              {lang === 'ar' ? 'العرض ثلاثي الأبعاد غير متاح على متصفحك. يمكنك فتح الدروس والألعاب والاختبارات من القائمة.' : '3D is unavailable in this browser. You can still open lessons, games, and exams from the menu.'}
+            </div>
+          )}
 
           {/* Collapsible Bottom Control Dock */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 max-w-[94%] z-10">
+          {!webglUnavailable && <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 max-w-[94%] z-10">
             <button
               type="button"
               onClick={() => setDockOpen((v) => !v)}
@@ -649,14 +663,14 @@ export const World3DView: React.FC<World3DViewProps> = ({
                 </button>
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Sidebar */}
         <aside className="space-y-4">
           <div className="sticker-card-sky p-5">
             <h2 className="text-lg font-extrabold text-[#2e1a28] m-0">{t(UI_COPY.world.portalsTitle, lang)}</h2>
-            <p className="text-sm text-[#604868] mt-1 mb-3">{t(UI_COPY.world.portalsDesc, lang)}</p>
+            <p className="text-sm text-[#604868] mt-1 mb-3">{webglUnavailable ? (lang === 'ar' ? 'اختَر أي درس من القائمة.' : 'Choose any lesson from the list.') : t(UI_COPY.world.portalsDesc, lang)}</p>
             <div className="space-y-1.5 max-h-[290px] overflow-y-auto pe-1">
               {lessons.map((l) => {
                 const pct = getLessonCompletionPct(lessonProgress[l.id]);

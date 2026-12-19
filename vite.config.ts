@@ -2,11 +2,28 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+const projectDir = import.meta.dirname;
+
+export default defineConfig(({ mode }) => {
+  const staticPages = mode === 'github-pages';
   return {
+    base: staticPages ? '/Ict-Grade6/' : '/',
+    build: { assetsDir: staticPages ? 'pages-assets' : 'assets' },
     plugins: [
+      // Load the source HTML instead of the generated index served by GitHub Pages.
+      {
+        name: 'academy-app-shell',
+        transformIndexHtml: {
+          order: 'pre',
+          handler(html, ctx) {
+            if (path.resolve(ctx.filename) !== path.join(projectDir, 'index.html')) return html;
+            return fs.readFileSync(path.resolve(projectDir, 'src/pages/app-shell.html'), 'utf8');
+          },
+        },
+      },
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -19,8 +36,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(projectDir, 'dist');
+          const srcAssets = path.resolve(projectDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -36,7 +53,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(projectDir, '.'),
       },
     },
     server: {
