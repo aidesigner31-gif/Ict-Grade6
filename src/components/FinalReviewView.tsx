@@ -63,7 +63,7 @@ function buildPrintable(withAnswers: boolean, lang: Language = 'ar') {
   rows.push('</ul>');
   return `<!doctype html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${ar ? 'المراجعة النهائية' : 'Final Review'}</title>
 <style>
-  @page { size: A4; margin: 16mm 14mm 20mm; }
+  @page { size: A4; margin: 16mm 14mm 26mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body { font-family: ${ar ? '"Cairo", "Segoe UI", Tahoma, sans-serif' : '"Segoe UI", Arial, Helvetica, sans-serif'}; color: #111; background: #fff; margin: 0; font-size: 12pt; line-height: 1.7; }
