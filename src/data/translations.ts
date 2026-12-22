@@ -32,6 +32,7 @@ export const UI_COPY = {
   navGames: { ar: 'الألعاب (30)', en: 'Games (30)' },
   navExams: { ar: 'الاختبارات النهائية', en: 'Final Exams' },
   navReview: { ar: 'المراجعة النهائية', en: 'Final Review' },
+  guideButton: { ar: 'دليل الاستخدام', en: 'How to use' },
   langToggle: { ar: 'English', en: 'العربية' },
   starsLabel: { ar: 'نجمة', en: 'Stars' },
   lessonsLabel: { ar: 'درس', en: 'Lessons' },

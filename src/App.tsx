@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Globe2,
   GraduationCap,
+  HelpCircle,
   Languages,
   RotateCcw,
   Star,
@@ -29,6 +30,7 @@ import { LessonView } from './components/LessonView';
 import { GamesCenterView } from './components/GamesCenterView';
 import { FinalExamsView } from './components/FinalExamsView';
 import { FinalReviewView } from './components/FinalReviewView';
+import { GuideView } from './components/GuideView';
 import { SmartTutorWidget } from './components/SmartTutorWidget';
 import { WelcomeView } from './components/WelcomeView';
 
@@ -39,6 +41,7 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(true);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [quickGameId, setQuickGameId] = useState<number | null>(null);
+  const [guideReturn, setGuideReturn] = useState<ViewMode>('world');
   const [quickLessonFilterId, setQuickLessonFilterId] = useState<number | null>(null);
 
   // Sync HTML lang/dir whenever language changes
@@ -130,6 +133,13 @@ export default function App() {
     handleSfx('click');
     setState((prev) => ({ ...prev, currentView: view }));
   };
+
+  const openGuide = () => {
+    handleSfx('click');
+    setGuideReturn(state.currentView);
+    setState((prev) => ({ ...prev, currentView: 'guide' }));
+  };
+
 
   const openLesson = (lessonId: number) => {
     handleSfx('click');
@@ -250,6 +260,17 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={openGuide}
+                aria-label={t(UI_COPY.guideButton, lang)}
+                title={t(UI_COPY.guideButton, lang)}
+                className="h-9 px-2.5 rounded-xl bg-[#0f8a5f] text-white border-2 border-[#0f8a5f] text-xs font-extrabold flex items-center gap-1 whitespace-nowrap cursor-pointer shadow-[0_3px_0_rgba(46,26,40,0.15)] hover:opacity-90"
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span>{t(UI_COPY.guideButton, lang)}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={toggleLanguage}
                 className="h-9 px-3.5 rounded-xl bg-[#2e1a28] text-white font-extrabold text-xs flex items-center gap-1.5 whitespace-nowrap shadow-[0_3px_0_rgba(46,26,40,0.2)] hover:opacity-90 cursor-pointer"
               >
@@ -341,6 +362,10 @@ export default function App() {
 
         {state.currentView === 'review' && (
           <FinalReviewView lang={lang} onSfx={handleSfx} />
+        )}
+
+        {state.currentView === 'guide' && (
+          <GuideView lang={lang} onClose={() => setView(guideReturn)} />
         )}
 
         {state.currentView === 'exams' && (
