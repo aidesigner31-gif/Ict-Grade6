@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CheckCircle2, FileDown, XCircle } from 'lucide-react';
 import { Language } from '../types/academy';
 import { REVIEW_MCQ, REVIEW_TF } from '../data/finalReview';
+import { displayOrder, nextOptionOrders, nextOrder, randomOrder } from '../utils/shuffle';
 
 interface FinalReviewViewProps {
   lang: Language;
@@ -94,6 +95,12 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
   const [tab, setTab] = useState<'tf' | 'mcq'>('tf');
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [revealAll, setRevealAll] = useState(false);
+  // خلط لكل محاولة: ترتيب الأسئلة + ترتيب الاختيارات، والتصحيح على فهرس الداتا
+  const [tfOrder, setTfOrder] = useState<number[]>(() => randomOrder(REVIEW_TF.length));
+  const [mcqOrder, setMcqOrder] = useState<number[]>(() => randomOrder(REVIEW_MCQ.length));
+  const [mcqOptionOrders, setMcqOptionOrders] = useState<Record<number, number[]>>(() =>
+    nextOptionOrders(REVIEW_MCQ.map((item) => (item.opts?.length ?? 0)))
+  );
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -145,7 +152,19 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
           <span className="px-3 py-1.5 rounded-xl bg-[#e6f7f0] border border-[#0f8a5f]/30 text-[#0f8a5f]">
             {t(COPY.right, lang)}: {stats.right}
           </span>
-          <button type="button" onClick={() => { setPicked({}); setRevealAll(false); }} className={`${btn} bg-white text-[#5e4656] border-[#2e1a28]/15`}>
+          <button
+            type="button"
+            onClick={() => {
+              setPicked({});
+              setRevealAll(false);
+              setTfOrder((prev) => nextOrder(REVIEW_TF.length, prev));
+              setMcqOrder((prev) => nextOrder(REVIEW_MCQ.length, prev));
+              setMcqOptionOrders((prev) =>
+                nextOptionOrders(REVIEW_MCQ.map((item) => (item.opts?.length ?? 0)), prev)
+              );
+            }}
+            className={`${btn} bg-white text-[#5e4656] border-[#2e1a28]/15`}
+          >
             {t(COPY.reset, lang)}
           </button>
           <button type="button" onClick={() => setRevealAll((v) => !v)} className={`${btn} bg-[#fff6d6] text-[#6b4700] border-[#e3a018]/60`}>
@@ -175,7 +194,8 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
         <section className="rounded-3xl border-2 border-[#2e1a28]/10 bg-white p-4 sm:p-5 space-y-3">
           <p className="text-sm font-black text-[#2e1a28] pb-2 border-b-2 border-[#0f8a5f]">{t(COPY.tfIntro, lang)}</p>
           <ol className="space-y-2.5">
-            {REVIEW_TF.map((item) => {
+            {displayOrder(tfOrder, REVIEW_TF.length).map((itemIdx, pos) => {
+              const item = REVIEW_TF[itemIdx];
               const key = `tf-${item.n}`;
               const pickedValue = picked[key];
               const answered = pickedValue !== undefined;
@@ -185,7 +205,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
               return (
                 <li key={item.n} className="rounded-2xl border border-[#2e1a28]/10 p-3">
                   <div className="flex gap-2 items-start">
-                    <span className="shrink-0 w-7 h-7 rounded-lg bg-[#f8eef8] text-[#7c52aa] text-xs font-black flex items-center justify-center">{item.n}</span>
+                    <span className="shrink-0 w-7 h-7 rounded-lg bg-[#f8eef8] text-[#7c52aa] text-xs font-black flex items-center justify-center">{pos + 1}</span>
                     <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{lang === 'ar' ? item.text : item.en}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -231,20 +251,24 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
         <section className="rounded-3xl border-2 border-[#2e1a28]/10 bg-white p-4 sm:p-5 space-y-3">
           <p className="text-sm font-black text-[#2e1a28]">{t(COPY.mcqIntro, lang)}</p>
           <ol className="space-y-2.5">
-            {REVIEW_MCQ.map((item) => {
+            {displayOrder(mcqOrder, REVIEW_MCQ.length).map((itemIdx, pos) => {
+              const item = REVIEW_MCQ[itemIdx];
               const key = `mcq-${item.n}`;
               const pickedValue = picked[key];
               const answered = pickedValue !== undefined;
               const isRight = answered && pickedValue === item.answer;
               const show = revealAll || answered;
+              const itemOpts = lang === 'ar' ? item.opts : item.optsEn;
+              const optOrder = displayOrder(mcqOptionOrders[item.n], itemOpts.length);
               return (
                 <li key={item.n} className="rounded-2xl border border-[#2e1a28]/10 p-3">
                   <div className="flex gap-2 items-start">
-                    <span className="shrink-0 w-7 h-7 rounded-lg bg-[#fdeaf3] text-[#c2207f] text-xs font-black flex items-center justify-center">{item.n}</span>
+                    <span className="shrink-0 w-7 h-7 rounded-lg bg-[#fdeaf3] text-[#c2207f] text-xs font-black flex items-center justify-center">{pos + 1}</span>
                     <p className="text-sm font-bold text-[#2e1a28] leading-relaxed flex-1">{lang === 'ar' ? item.q : item.en}</p>
                   </div>
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                    {(lang === 'ar' ? item.opts : item.optsEn).map((opt, i) => {
+                    {optOrder.map((i, letterPos) => {
+                      const opt = itemOpts[i];
                       const selected = pickedValue === i;
                       const correct = show && i === item.answer;
                       const wrong = selected && show && i !== item.answer;
@@ -263,7 +287,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
                                   : 'bg-white border-[#2e1a28]/12 text-[#3f2a44]'
                           }`}
                         >
-                          <span className="font-black">{LETTERS[i]} - </span>
+                          <span className="font-black">{LETTERS[letterPos]} - </span>
                           {opt}
                         </button>
                       );
@@ -274,7 +298,7 @@ export function FinalReviewView({ lang, onSfx }: FinalReviewViewProps) {
                       {isRight ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                       {isRight
                         ? t(COPY.correct, lang)
-                        : `${t(COPY.correctAnswer, lang)}: ${LETTERS[item.answer]} - ${(lang === 'ar' ? item.opts : item.optsEn)[item.answer]}`}
+                        : `${t(COPY.correctAnswer, lang)}: ${LETTERS[Math.max(0, optOrder.indexOf(item.answer))]} - ${itemOpts[item.answer]}`}
                     </p>
                   )}
                 </li>

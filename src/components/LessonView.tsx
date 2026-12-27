@@ -24,6 +24,9 @@ import {
   LessonProgress,
 } from '../types/academy';
 import { UI_COPY, t } from '../data/translations';
+import { displayOrder, nextOptionOrders, nextOrder } from '../utils/shuffle';
+import { LessonAudioPlayer } from './LessonAudioPlayer';
+import { LESSON_AUDIO } from '../data/lessonAudio';
 import { getLessonCompletionPct } from '../utils/storage';
 import { Lesson3DModel } from './Lesson3DModel';
 import { MindMapView } from './MindMapView';
@@ -310,12 +313,23 @@ export function LessonView({
   const [passwordInput, setPasswordInput] = useState('Hero2026!');
   const [labAnswers, setLabAnswers] = useState<Record<number, number>>({});
 
+  // خلط الأسئلة والاختيارات في اختبار الدرس وفي الأسئلة الأكثر تكراراً
+  const [quizOrder, setQuizOrder] = useState<number[]>([]);
+  const [quizOptionOrders, setQuizOptionOrders] = useState<Record<number, number[]>>({});
+  const [freqOrder, setFreqOrder] = useState<number[]>([]);
+  const [freqOptionOrders, setFreqOptionOrders] = useState<Record<number, number[]>>({});
+
   useEffect(() => {
     setQuizAnswers({});
     setFreqAnswers({});
     setQuizRewarded(false);
     setFreqRewarded(false);
     setLabAnswers({});
+    setQuizOrder(nextOrder(lesson.quiz.length));
+    setQuizOptionOrders(nextOptionOrders(lesson.quiz.map((q) => q.opts.length)));
+    setFreqOrder(nextOrder(lesson.frequentQuestions.length));
+    setFreqOptionOrders(nextOptionOrders(lesson.frequentQuestions.map((q) => q.opts.length)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id]);
 
   const progress = lessonProgress[lesson.id];
@@ -504,6 +518,11 @@ export function LessonView({
           </div>
         </div>
       </div>
+
+            {/* الشرح الصوتي — بيظهر بس للدروس اللي لها ملف صوت جاهز */}
+      {LESSON_AUDIO[lesson.id] && (
+        <LessonAudioPlayer lang={lang} lessonId={lesson.id} src={LESSON_AUDIO[lesson.id]} />
+      )}
 
       {/* Segmented tabs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 bg-[#f8eef8] p-2 rounded-2xl border-2 border-[#2e1a28]/10">
@@ -896,6 +915,10 @@ export function LessonView({
               onClick={() => {
                 setFreqAnswers({});
                 setFreqRewarded(false);
+                setFreqOrder((prev) => nextOrder(lesson.frequentQuestions.length, prev));
+                setFreqOptionOrders((prev) =>
+                  nextOptionOrders(lesson.frequentQuestions.map((q) => q.opts.length), prev)
+                );
                 onSfx('click');
               }}
               className="px-3.5 py-2 rounded-xl bg-[#f8eef8] border-2 border-[#7c52aa]/30 text-xs font-extrabold text-[#2e1a28] flex items-center gap-1.5 cursor-pointer hover:border-[#c2207f]"
@@ -906,7 +929,8 @@ export function LessonView({
           </div>
 
           <div className="space-y-4">
-            {lesson.frequentQuestions.map((fq, idx) => {
+            {displayOrder(freqOrder, lesson.frequentQuestions.length).map((idx, pos) => {
+              const fq = lesson.frequentQuestions[idx];
               const picked = freqAnswers[idx];
               const isCorrect = picked === fq.ans;
               return (
@@ -916,7 +940,7 @@ export function LessonView({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
                     <span className="text-[#c2207f] tabular-nums">
-                      #{idx + 1} · {fq.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
+                      #{pos + 1} · {fq.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="text-[#5e4656]">{t(fq.source, lang)}</span>
@@ -931,7 +955,8 @@ export function LessonView({
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {fq.opts.map((opt, oIdx) => {
+                    {displayOrder(freqOptionOrders[idx], fq.opts.length).map((oIdx) => {
+                      const opt = fq.opts[oIdx];
                       const answered = picked !== undefined;
                       const isRightOpt = oIdx === fq.ans;
                       const isPickedOpt = oIdx === picked;
@@ -1022,6 +1047,10 @@ export function LessonView({
                 onClick={() => {
                   setQuizAnswers({});
                   setQuizRewarded(false);
+                  setQuizOrder((prev) => nextOrder(lesson.quiz.length, prev));
+                  setQuizOptionOrders((prev) =>
+                    nextOptionOrders(lesson.quiz.map((q) => q.opts.length), prev)
+                  );
                   onSfx('click');
                 }}
                 className="px-3.5 py-2 rounded-xl bg-[#f8eef8] border-2 border-[#7c52aa]/30 text-xs font-extrabold text-[#2e1a28] flex items-center gap-1.5 cursor-pointer"
@@ -1033,7 +1062,8 @@ export function LessonView({
           </div>
 
           <div className="space-y-4">
-            {lesson.quiz.map((q, idx) => {
+            {displayOrder(quizOrder, lesson.quiz.length).map((idx, pos) => {
+              const q = lesson.quiz[idx];
               const picked = quizAnswers[idx];
               const isCorrect = picked === q.ans;
               return (
@@ -1042,11 +1072,12 @@ export function LessonView({
                   className="rounded-2xl border-2 border-[#7c52aa]/20 bg-[#fcf9ff] p-4 space-y-3"
                 >
                   <div className="text-xs font-extrabold text-[#7c52aa]">
-                    #{idx + 1} · {q.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
+                    #{pos + 1} · {q.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
                   </div>
                   <p className="font-extrabold text-sm sm:text-base text-[#2e1a28]">{t(q.q, lang)}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.opts.map((opt, oIdx) => {
+                    {displayOrder(quizOptionOrders[idx], q.opts.length).map((oIdx) => {
+                      const opt = q.opts[oIdx];
                       const answered = picked !== undefined;
                       const isRightOpt = oIdx === q.ans;
                       const isPickedOpt = oIdx === picked;

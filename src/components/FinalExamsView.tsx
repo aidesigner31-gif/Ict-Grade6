@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ExamCategory, ExamPaper, ExamScoreRecord, GlossaryItem, Language } from '../types/academy';
 import { UI_COPY, t } from '../data/translations';
+import { displayOrder, nextOptionOrders, nextOrder } from '../utils/shuffle';
 
 interface FinalExamsViewProps {
   lang: Language;
@@ -41,6 +42,9 @@ export function FinalExamsView({
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
+  // خلط الأسئلة والاختيارات: كل محاولة بترتيب مختلف، والتصحيح على الفهرس الأصلي
+  const [questionOrder, setQuestionOrder] = useState<number[]>([]);
+  const [optionOrders, setOptionOrders] = useState<Record<number, number[]>>({});
 
   // Glossary state
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,6 +69,8 @@ export function FinalExamsView({
     setAnswers({});
     setSubmitted(false);
     setSecondsLeft(exam.durationMinutes * 60);
+    setQuestionOrder((prev) => nextOrder(exam.questions.length, prev));
+    setOptionOrders((prev) => nextOptionOrders(exam.questions.map((q) => q.opts.length), prev));
   };
 
   const handleSubmit = () => {
@@ -198,7 +204,8 @@ export function FinalExamsView({
               {t(UI_COPY.exams.reviewTitle, lang)}
             </h3>
           )}
-          {activeExam.questions.map((q, idx) => {
+          {displayOrder(questionOrder, activeExam.questions.length).map((idx, pos) => {
+            const q = activeExam.questions[idx];
             const picked = answers[idx];
             const isCorrect = picked === q.ans;
             return (
@@ -214,7 +221,7 @@ export function FinalExamsView({
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-extrabold">
                   <span className="text-[#7c52aa]">
-                    #{idx + 1} · {q.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
+                    #{pos + 1} · {q.type === 'tf' ? (lang === 'ar' ? 'صح أم خطأ' : 'True / False') : (lang === 'ar' ? 'اختيار من متعدد' : 'MCQ')}
                   </span>
                   {submitted && (
                     <span className={isCorrect ? 'text-[#0f8a5f]' : 'text-[#d92662]'}>
@@ -226,7 +233,8 @@ export function FinalExamsView({
                 <p className="font-extrabold text-sm sm:text-base text-[#2e1a28]">{t(q.q, lang)}</p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {q.opts.map((opt, oIdx) => {
+                  {displayOrder(optionOrders[idx], q.opts.length).map((oIdx) => {
+                    const opt = q.opts[oIdx];
                     const isPicked = picked === oIdx;
                     const isRight = q.ans === oIdx;
                     let cls = 'bg-[#fef7ff] border-[#2e1a28]/15 text-[#2e1a28] hover:border-[#c2207f]';
