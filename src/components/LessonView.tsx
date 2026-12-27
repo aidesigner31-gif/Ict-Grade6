@@ -26,7 +26,7 @@ import {
 import { UI_COPY, t } from '../data/translations';
 import { displayOrder, nextOptionOrders, nextOrder } from '../utils/shuffle';
 import { LessonAudioPlayer } from './LessonAudioPlayer';
-import { LESSON_AUDIO } from '../data/lessonAudio';
+import { lessonAudioSrc } from '../data/lessonAudio';
 import { getLessonCompletionPct } from '../utils/storage';
 import { Lesson3DModel } from './Lesson3DModel';
 import { MindMapView } from './MindMapView';
@@ -519,9 +519,9 @@ export function LessonView({
         </div>
       </div>
 
-            {/* الشرح الصوتي — بيظهر بس للدروس اللي لها ملف صوت جاهز */}
-      {LESSON_AUDIO[lesson.id] && (
-        <LessonAudioPlayer lang={lang} lessonId={lesson.id} src={LESSON_AUDIO[lesson.id]} />
+            {/* الشرح الصوتي — ملف عربي للواجهة العربية وملف إنجليزي للواجهة الإنجليزية */}
+      {lessonAudioSrc(lang, lesson.id) && (
+        <LessonAudioPlayer lang={lang} lessonId={lesson.id} src={lessonAudioSrc(lang, lesson.id) as string} />
       )}
 
       {/* Segmented tabs */}

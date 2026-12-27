@@ -15,3 +15,8 @@ The Pages build does not send chat requests. The separate AI tutor needs the Exp
 ## خلط الأسئلة والاختيارات (shuffle)
 - في الاختبارات النهائية والمراجعة النهائية واختبار الدرس: ترتيب الأسئلة + ترتيب الاختيارات بيتغيّر كل محاولة (`src/utils/shuffle.ts`).
 - التصحيح ما اتغيّرش: `q.ans` / `item.answer` فاضلين فهرس الاختيار الأصلي في الداتا، والاختيار المعروض بيرجع لفهرسه الأصلي قبل المقارنة.
+
+## الشرح الصوتي بالإنجليزي
+- كل درس له ملفين: عربي `audio/lesson-XX.mp3` وإنجليزي `audio/lesson-XX-en.mp3` (mp3 مونو ٦٤ kbps، ٢٤ kHz).
+- `src/data/lessonAudio.ts` فيه `LESSON_AUDIO_AR` و`LESSON_AUDIO_EN`، والدالة `lessonAudioSrc(lang, id)` بتختار حسب لغة الواجهة.
+- آخر نقطة وقف بتتحفظ منفصلة لكل لغة (`<lessonId>|<lang>` في localStorage).

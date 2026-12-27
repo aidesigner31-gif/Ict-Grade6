@@ -32,10 +32,12 @@ const loadPositions = (): Record<string, number> => {
   }
 };
 
-const savePosition = (lessonId: number, seconds: number) => {
+const positionKey = (lessonId: number, lang: Language) => `${lessonId}|${lang}`;
+
+const savePosition = (lessonId: number, lang: Language, seconds: number) => {
   try {
     const all = loadPositions();
-    all[String(lessonId)] = seconds;
+    all[positionKey(lessonId, lang)] = seconds;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   } catch {
     // التخزين المحلي ممكن يكون مقفول — الصوت بيفضل شغال عادي
@@ -67,22 +69,22 @@ export function LessonAudioPlayer({ lang, lessonId, src }: LessonAudioPlayerProp
     setDuration(0);
     setReady(false);
     setFailed(false);
-    resumeFrom.current = loadPositions()[String(lessonId)] ?? 0;
+    resumeFrom.current = loadPositions()[positionKey(lessonId, lang)] ?? 0;
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
     }
-  }, [lessonId, src]);
+  }, [lessonId, lang, src]);
 
   useEffect(() => {
     const audio = audioRef.current;
     return () => {
       if (audio) {
-        savePosition(lessonId, audio.currentTime);
+        savePosition(lessonId, lang, audio.currentTime);
         audio.pause();
       }
     };
-  }, [lessonId]);
+  }, [lessonId, lang]);
 
   const toggle = async () => {
     const audio = audioRef.current;
@@ -97,7 +99,7 @@ export function LessonAudioPlayer({ lang, lessonId, src }: LessonAudioPlayerProp
     } else {
       audio.pause();
       setPlaying(false);
-      savePosition(lessonId, audio.currentTime);
+      savePosition(lessonId, lang, audio.currentTime);
     }
   };
 
@@ -106,7 +108,7 @@ export function LessonAudioPlayer({ lang, lessonId, src }: LessonAudioPlayerProp
     if (!audio) return;
     audio.currentTime = 0;
     setCurrent(0);
-    savePosition(lessonId, 0);
+    savePosition(lessonId, lang, 0);
   };
 
   const seek = (value: number) => {
@@ -114,7 +116,7 @@ export function LessonAudioPlayer({ lang, lessonId, src }: LessonAudioPlayerProp
     if (!audio) return;
     audio.currentTime = value;
     setCurrent(value);
-    savePosition(lessonId, value);
+    savePosition(lessonId, lang, value);
   };
 
   const pct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
@@ -141,11 +143,11 @@ export function LessonAudioPlayer({ lang, lessonId, src }: LessonAudioPlayerProp
         onPlay={() => setPlaying(true)}
         onPause={(e) => {
           setPlaying(false);
-          savePosition(lessonId, e.currentTarget.currentTime);
+          savePosition(lessonId, lang, e.currentTarget.currentTime);
         }}
         onEnded={(e) => {
           setPlaying(false);
-          savePosition(lessonId, 0);
+          savePosition(lessonId, lang, 0);
           e.currentTarget.currentTime = 0;
           setCurrent(0);
         }}
